@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบจัดการเครื่องจักรให้เช่า</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root{--sidebar-w:230px;}
+body{background:#f0f2f5;font-family:'Segoe UI',Tahoma,sans-serif;font-size:.9rem;}
+#loginScreen{background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.login-card{background:#fff;border-radius:20px;padding:40px;width:360px;box-shadow:0 25px 60px rgba(0,0,0,.35);}
+.login-logo{width:64px;height:64px;background:linear-gradient(135deg,#0d6efd,#0dcaf0);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:2rem;color:#fff;}
+.pin-display{letter-spacing:10px;font-size:1.8rem;text-align:center;border:2px solid #dee2e6;border-radius:10px;padding:14px;background:#f8f9fa;min-height:60px;color:#1a1a2e;font-weight:700;}
+.pin-btn{width:76px;height:60px;font-size:1.2rem;font-weight:600;border-radius:10px;}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:#1a1a2e;z-index:200;overflow-y:auto;}
+.sidebar-brand{padding:16px;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px;}
+.brand-icon{width:36px;height:36px;background:linear-gradient(135deg,#0d6efd,#0dcaf0);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nav-lnk{display:flex;align-items:center;gap:10px;padding:10px 16px;color:#adb5bd;text-decoration:none;transition:all .15s;}
+.nav-lnk i{font-size:1.1rem;width:20px;flex-shrink:0;}
+.nav-lnk:hover,.nav-lnk.active{color:#fff;background:rgba(255,255,255,.1);}
+.nav-lnk.active{border-right:3px solid #0d6efd;}
+.nav-sec{padding:14px 16px 4px;color:#6c757d;font-size:.7rem;text-transform:uppercase;letter-spacing:1px;}
+.main-content{margin-left:var(--sidebar-w);min-height:100vh;}
+.topbar{height:56px;background:#fff;border-bottom:1px solid #dee2e6;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100;}
+.page{display:none;padding:24px;}
+.page.active{display:block;}
+.scard{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:20px;}
+.sec-title{font-weight:700;font-size:1rem;margin-bottom:16px;}
+.table th{background:#f8f9fa;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+.table td{vertical-align:middle;}
+.sp{padding:3px 10px;border-radius:20px;font-weight:600;font-size:.75rem;display:inline-block;}
+.sp-available{background:#d1fae5;color:#065f46;}
+.sp-reserved{background:#fef3c7;color:#92400e;}
+.sp-rented{background:#fee2e2;color:#991b1b;}
+.sp-pending{background:#e0e7ff;color:#3730a3;}
+.sp-invoiced{background:#dbeafe;color:#1e40af;}
+.sp-paid{background:#d1fae5;color:#065f46;}
+.sp-active{background:#dbeafe;color:#1e40af;}
+.sp-closed{background:#f3f4f6;color:#374151;}
+.alert-bar{border:0;border-radius:0;border-left:4px solid #f59e0b;background:#fffbeb;padding:10px 24px;}
+.photo-thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid #dee2e6;}
+.photo-add{width:64px;height:64px;border:2px dashed #dee2e6;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#9ca3af;font-size:1.4rem;}
+.photo-add:hover{border-color:#0d6efd;color:#0d6efd;}
+.ot-row{background:#f8faff;border:1px solid #e0e7ff;border-radius:8px;padding:12px;margin-bottom:8px;}
+.step-bar{display:flex;gap:6px;margin-bottom:20px;}
+.step-i{flex:1;padding:8px;text-align:center;border-radius:8px;font-size:.8rem;font-weight:600;background:#f3f4f6;color:#6c757d;}
+.step-i.active{background:#0d6efd;color:#fff;}
+.step-i.done{background:#198754;color:#fff;}
+.cdot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15);vertical-align:middle;margin-right:4px;}
+.invoice-box{background:#fff;border:1px solid #dee2e6;border-radius:12px;padding:28px;}
+.tl-item{position:relative;padding-left:28px;margin-bottom:14px;}
+.tl-item::before{content:'';position:absolute;left:0;top:5px;width:10px;height:10px;border-radius:50%;background:#0d6efd;}
+.tl-item::after{content:'';position:absolute;left:4px;top:15px;width:2px;height:calc(100% + 6px);background:#e5e7eb;}
+.tl-item:last-child::after{display:none;}
+.toast-cont{position:fixed;bottom:20px;right:20px;z-index:9999;}
+.card-stat{background:#fff;border-radius:12px;padding:16px 20px;box-shadow:0 2px 10px rgba(0,0,0,.06);height:100%;}
+.card-stat .icon-wrap{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.card-stat .num{font-size:1.8rem;font-weight:700;line-height:1.1;}
+.card-stat .lbl{font-size:.78rem;color:#6c757d;font-weight:500;}
+@media(max-width:768px){
+.sidebar{width:60px;}
+.sidebar .sidebar-brand span,.sidebar .nav-lnk span,.sidebar .nav-sec{display:none;}
+.main-content{margin-left:60px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+<div class="login-card text-center">
+<div class="login-logo"><i class="bi bi-crane"></i></div>
+<h5 class="fw-bold mb-1">ระบบจัดการเครื่องจักรให้เช่า</h5>
+<p class="text-muted small mb-3">กรุณาเลือกผู้ใช้และกรอก PIN</p>
+<div class="mb-3 text-start"><label class="form-label fw-semibold small">เลือกผู้ใช้</label><select id="selLoginUser" class="form-select form-select-sm"></select></div>
+<div class="pin-display mb-3" id="pinDisplay">_ _ _ _</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;">
+<button class="pin-btn btn btn-outline-secondary" onclick="pinPress('1')">1</button>
+<button class="pin-btn btn btn-outline-secondary" onclick="pinPress('2')">2</button>
+<button class="pin-btn btn btn-outline-secondary" onclick="pinPress('3')">3</button>
+<button class="pin-btn btn btn-outline-secondary" onclick="pinPress('4')">4</button>
+<button class="pin-btn btn btn-outline-secondary" onclick="pinPress('5')">5</button>
+<button class="pin-btn btn btn-outline-secondary" onclick="pinPress('6')">6</button>
+<button class="pin-btn btn btn-outline-secondary" onclick="pinPress('7')">7</button>
+<button class="pin-btn btn btn-outline-secondary" onclick="pinPress('8')">8</button>
+<button class="pin-btn btn btn-outline-secondary" onclick="pinPress('9')">9</button>
+<button class="pin-btn btn btn-light" onclick="pinClear()"><i class="bi bi-backspace"></i></button>
+<button class="pin-btn btn btn-outline-secondary" onclick="pinPress('0')">0</button>
+<button class="pin-btn btn btn-primary" onclick="doLogin()"><i class="bi bi-arrow-right"></i></button>
+</div>
+<div id="loginError" class="text-danger small mt-2" style="display:none;"><i class="bi bi-exclamation-circle"></i> PIN ไม่ถูกต้อง</div>
+<div class="mt-3 border-top pt-3">
+<a href="#" class="text-muted small" onclick="if(confirm('ล้างข้อมูลทั้งหมดและเริ่มใหม่? (ข้อมูลทั้งหมดจะหายถาวร)')){localStorage.clear();sessionStorage.clear();location.reload();}return false;">🔄 รีเซ็ตข้อมูลทั้งหมด (กรณีฉุกเฉิน)</a>
+</div>
+</div>
+</div>
+
+<!-- APP SHELL -->
+<div id="appShell" style="display:none;">
+<div class="sidebar">
+<div class="sidebar-brand"><div class="brand-icon"><i class="bi bi-crane text-white"></i></div><span class="fw-bold text-white">MachineRent</span></div>
+<nav class="py-2">
+<div class="nav-sec">หลัก</div>
+<a href="#" class="nav-lnk" data-page="dashboard" onclick="navigate('dashboard');return false;"><i class="bi bi-speedometer2"></i><span>แดชบอร์ด</span></a>
+<a href="#" class="nav-lnk" data-page="machines" onclick="navigate('machines');return false;"><i class="bi bi-gear-wide-connected"></i><span>เครื่องจักร</span></a>
+<a href="#" class="nav-lnk" data-page="jobs" onclick="navigate('jobs');return false;"><i class="bi bi-briefcase"></i><span>งานเช่า (Jobs)</span></a>
+<a href="#" class="nav-lnk" data-page="billing" onclick="navigate('billing');return false;"><i class="bi bi-receipt"></i><span>การเรียกเก็บเงิน</span></a>
+<div class="nav-sec">รายงาน</div>
+<a href="#" class="nav-lnk" data-page="report" onclick="navigate('report');return false;"><i class="bi bi-bar-chart-line"></i><span>รายงาน &amp; พยากรณ์</span></a>
+<div class="nav-sec">จัดการ</div>
+<a href="#" class="nav-lnk" data-page="settings" onclick="navigate('settings');return false;"><i class="bi bi-sliders"></i><span>ตั้งค่าระบบ</span></a>
+</nav>
+</div>
+<div class="main-content">
+<div class="topbar">
+<div class="fw-bold" id="pageTitle">แดชบอร์ด</div>
+<div class="d-flex align-items-center gap-3">
+<span class="badge" id="userRoleBadge" style="background:#0d6efd;font-size:.75rem;"></span>
+<span class="fw-semibold small" id="userNameDisplay"></span>
+<button class="btn btn-sm btn-outline-success me-1" onclick="downloadApp()" title="ดาวน์โหลดไฟล์ HTML"><i class="bi bi-download"></i> โหลดไฟล์</button>
+<button class="btn btn-sm btn-outline-secondary" onclick="doLogout()"><i class="bi bi-box-arrow-right"></i> ออก</button>
+</div>
+</div>
+<div id="alertBar" class="alert-bar" style="display:none;">
+<div class="d-flex align-items-center gap-2 flex-wrap">
+<i class="bi bi-bell-fill text-warning"></i><strong>แจ้งเตือน:</strong><span id="alertBarText"></span>
+<button class="btn btn-sm btn-warning ms-auto" onclick="navigate('billing')">ดูการเรียกเก็บเงิน</button>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page">
+<div class="d-flex justify-content-between align-items-center mb-4"><h5 class="mb-0 fw-bold">แดชบอร์ด</h5><span class="text-muted small" id="dashDate"></span></div>
+<div class="row g-3 mb-4" id="dashStats"></div>
+<div class="row g-3">
+<div class="col-lg-7"><div class="scard"><div class="sec-title"><i class="bi bi-exclamation-triangle text-warning me-2"></i>รอออกใบแจ้งหนี้</div><div id="dashAlerts"></div></div></div>
+<div class="col-lg-5"><div class="scard"><div class="sec-title"><i class="bi bi-clock-history text-primary me-2"></i>กิจกรรมล่าสุด</div><div id="dashActivity"></div></div></div>
+</div>
+</div>
+
+<!-- MACHINES -->
+<div id="page-machines" class="page">
+<div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0 fw-bold">เครื่องจักร</h5><button class="btn btn-primary btn-sm" id="btnAddMachine" onclick="openMachineModal()"><i class="bi bi-plus-lg"></i> เพิ่มเครื่องจักร</button></div>
+<div class="scard mb-3"><div class="row g-2">
+<div class="col-sm-4"><input type="text" class="form-control form-control-sm" id="filterMachineSearch" placeholder="รหัส/ยี่ห้อ/รุ่น..." oninput="_debouncedRenderMachines()"></div>
+<div class="col-sm-3"><select class="form-select form-select-sm" id="filterMachineType" onchange="renderMachines()"><option value="">ทุกชนิด</option><option value="towercrane">Tower Crane</option><option value="derriccrane">Derrick Crane</option><option value="hoist">Passenger Hoist</option></select></div>
+<div class="col-sm-3"><select class="form-select form-select-sm" id="filterMachineStatus" onchange="renderMachines()"><option value="">ทุกสถานะ</option><option value="available">ว่าง</option><option value="reserved">จอง</option><option value="rented">เช่าอยู่</option></select></div>
+</div></div>
+<div class="scard p-0"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+<thead><tr><th>รหัส</th><th>ชนิด</th><th>ประเภทย่อย</th><th>ยี่ห้อ/รุ่น</th><th>สี</th><th>สถานะ</th><th>ที่เก็บ</th><th>งานปัจจุบัน</th><th>จัดการ</th></tr></thead>
+<tbody id="machinesTableBody"></tbody>
+</table></div></div>
+</div>
+
+<!-- JOBS -->
+<div id="page-jobs" class="page">
+<div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0 fw-bold">งานเช่า (Jobs)</h5><button class="btn btn-primary btn-sm" id="btnOpenJob" onclick="openJobModal()"><i class="bi bi-plus-lg"></i> เปิดงานใหม่</button></div>
+<div class="scard mb-3"><div class="row g-2">
+<div class="col-sm-4"><input type="text" class="form-control form-control-sm" id="filterJobSearch" placeholder="Job No./ลูกค้า/โครงการ..." oninput="_debouncedRenderJobs()"></div>
+<div class="col-sm-3"><select class="form-select form-select-sm" id="filterJobStatus" onchange="renderJobs()"><option value="">ทุกสถานะ</option><option value="active">กำลังเช่า</option><option value="closed">ปิดแล้ว</option></select></div>
+<div class="col-sm-3"><select class="form-select form-select-sm" id="filterJobType" onchange="renderJobs()"><option value="">ทุกชนิด</option><option value="towercrane">Tower Crane</option><option value="derriccrane">Derrick Crane</option><option value="hoist">Passenger Hoist</option></select></div>
+</div></div>
+<div class="scard p-0"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+<thead><tr><th>Job No.</th><th>ลูกค้า</th><th>โครงการ</th><th>เครื่องจักร</th><th>บริการ</th><th>เริ่มค่าเช่า</th><th>ค่าเช่า/เดือน</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+<tbody id="jobsTableBody"></tbody>
+</table></div></div>
+</div>
+
+<!-- BILLING -->
+<div id="page-billing" class="page">
+<div class="d-flex justify-content-between align-items-center mb-3">
+<h5 class="mb-0 fw-bold">การเรียกเก็บเงิน</h5>
+<select class="form-select form-select-sm" id="filterBillingJob" onchange="renderBillingTable()" style="width:280px;"><option value="">-- เลือก Job --</option></select>
+</div>
+<div id="billingJobInfo" class="scard mb-3" style="display:none;"></div>
+<div class="scard p-0"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+<thead><tr><th>งวดที่</th><th>ช่วงเวลา</th><th>วัน</th><th>ค่าเช่า</th><th>OT</th><th>ก่อนVAT</th><th>VAT 7%</th><th>รวม</th><th>สถานะ</th><th>ใบแจ้งหนี้</th><th>จัดการ</th></tr></thead>
+<tbody id="billingTableBody"></tbody>
+</table></div></div>
+</div>
+
+<!-- REPORT -->
+<div id="page-report" class="page">
+<div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0 fw-bold">รายงาน &amp; พยากรณ์รายได้</h5></div>
+<ul class="nav nav-tabs mb-3">
+<li class="nav-item"><a class="nav-link" id="rtab-forecast" href="#" onclick="showReportTab('forecast');return false;">พยากรณ์รายเดือน</a></li>
+<li class="nav-item"><a class="nav-link" id="rtab-machine" href="#" onclick="showReportTab('machine');return false;">ประวัติเครื่องจักร</a></li>
+<li class="nav-item"><a class="nav-link" id="rtab-summary" href="#" onclick="showReportTab('summary');return false;">สรุปรายได้รายปี</a></li>
+</ul>
+<div id="reportTab-forecast">
+<div class="scard mb-3"><div class="row g-2 align-items-end"><div class="col-sm-3"><label class="form-label small fw-semibold mb-1">เดือน</label><input type="month" class="form-control form-control-sm" id="forecastMonth" onchange="renderForecast()"></div></div></div>
+<div class="scard p-0"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+<thead><tr><th>Job No.</th><th>เครื่องจักร</th><th>ลูกค้า/โครงการ</th><th>งวดที่</th><th>ช่วงเวลา</th><th>ค่าเช่า</th><th>OT</th><th>รวม(ก่อนVAT)</th><th>สถานะ</th></tr></thead>
+<tbody id="forecastBody"></tbody><tfoot id="forecastFoot"></tfoot>
+</table></div></div>
+</div>
+<div id="reportTab-machine" style="display:none;">
+<div class="scard mb-3"><div class="row g-2"><div class="col-sm-4"><label class="form-label small fw-semibold mb-1">เลือกเครื่องจักร</label><select class="form-select form-select-sm" id="historyMachineSelect" onchange="renderMachineHistory()"><option value="">-- เลือก --</option></select></div></div></div>
+<div id="machineHistoryContent"></div>
+</div>
+<div id="reportTab-summary" style="display:none;">
+<div class="scard mb-3"><div class="row g-2"><div class="col-sm-3"><label class="form-label small fw-semibold mb-1">ปี (พ.ศ.)</label><input type="number" class="form-control form-control-sm" id="summaryYear" onchange="renderSummary()"></div></div></div>
+<div id="summaryContent"></div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div id="page-settings" class="page">
+<div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0 fw-bold">ตั้งค่าระบบ</h5></div>
+<ul class="nav nav-tabs mb-3">
+<li class="nav-item"><a class="nav-link" id="stab-customers" href="#" onclick="showSettingsTab('customers');return false;">ลูกค้า</a></li>
+<li class="nav-item"><a class="nav-link" id="stab-users" href="#" onclick="showSettingsTab('users');return false;">ผู้ใช้งาน</a></li>
+<li class="nav-item"><a class="nav-link" id="stab-auditlog" href="#" onclick="showSettingsTab('auditlog');return false;">Audit Log</a></li>
+</ul>
+<div id="settingsTab-customers">
+<div class="scard mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3"><span class="fw-bold"><i class="bi bi-building me-2"></i>ลูกค้า</span><button class="btn btn-primary btn-sm" onclick="openCustomerModal()"><i class="bi bi-plus-lg"></i> เพิ่มลูกค้า</button></div>
+<div class="table-responsive"><table class="table table-sm table-hover mb-0"><thead><tr><th>ชื่อลูกค้า</th><th>ผู้ติดต่อ</th><th>โทร</th><th>จัดการ</th></tr></thead><tbody id="customersTableBody"></tbody></table></div>
+</div>
+<div id="projectsSection" class="scard" style="display:none;">
+<div class="d-flex justify-content-between align-items-center mb-3"><span class="fw-bold"><i class="bi bi-geo-alt me-2"></i>โครงการของ: <span id="projectsCustomerName" class="text-primary"></span></span><button class="btn btn-primary btn-sm" onclick="openProjectModal()"><i class="bi bi-plus-lg"></i> เพิ่มโครงการ</button></div>
+<div class="table-responsive"><table class="table table-sm table-hover mb-0"><thead><tr><th>ชื่อโครงการ</th><th>สถานที่</th><th>หมายเหตุ</th><th>จัดการ</th></tr></thead><tbody id="projectsTableBody"></tbody></table></div>
+</div>
+</div>
+<div id="settingsTab-users" style="display:none;">
+<div class="scard">
+<div class="d-flex justify-content-between align-items-center mb-3"><span class="fw-bold"><i class="bi bi-people me-2"></i>ผู้ใช้งาน</span><button class="btn btn-primary btn-sm" onclick="openUserModal()"><i class="bi bi-plus-lg"></i> เพิ่มผู้ใช้</button></div>
+<div class="table-responsive"><table class="table table-sm table-hover mb-0"><thead><tr><th>Username</th><th>ชื่อแสดง</th><th>สิทธิ์</th><th>สร้างเมื่อ</th><th>จัดการ</th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
+</div>
+</div>
+<div id="settingsTab-auditlog" style="display:none;">
+<div class="scard p-0"><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>การกระทำ</th><th>รายละเอียด</th></tr></thead><tbody id="auditLogBody"></tbody></table></div></div>
+</div>
+</div>
+
+</div><!-- main-content -->
+</div><!-- appShell -->
+
+<!-- MODALS -->
+<!-- Machine Modal -->
+<div class="modal fade" id="modalMachine" tabindex="-1"><div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title" id="modalMachineTitle">เพิ่มเครื่องจักร</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<input type="hidden" id="mf_id">
+<ul class="nav nav-tabs mb-3">
+<li class="nav-item"><a class="nav-link" id="mtab-info" href="#" onclick="showMachineTab('info');return false;">ข้อมูล</a></li>
+<li class="nav-item"><a class="nav-link" id="mtab-photos" href="#" onclick="showMachineTab('photos');return false;">รูปภาพ</a></li>
+<li class="nav-item"><a class="nav-link" id="mtab-docs" href="#" onclick="showMachineTab('docs');return false;">เอกสาร</a></li>
+</ul>
+<div id="mTab-info">
+<div class="row g-3">
+<div class="col-md-4"><label class="form-label fw-semibold">รหัสเครื่องจักร <span class="text-danger">*</span></label><input type="text" class="form-control" id="mf_code" placeholder="เช่น SJ-155"></div>
+<div class="col-md-4"><label class="form-label fw-semibold">ชนิด <span class="text-danger">*</span></label>
+<select class="form-select" id="mf_type" onchange="onMachineTypeChange()"><option value="">-- เลือกชนิด --</option><option value="towercrane">ทาวเวอร์เครน (Tower Crane)</option><option value="derriccrane">เดอริคเครน (Derrick Crane)</option><option value="hoist">ลิฟท์ก่อสร้าง (Passenger Hoist)</option></select></div>
+<div class="col-md-4"><label class="form-label fw-semibold">ประเภทย่อย <span class="text-danger">*</span></label><select class="form-select" id="mf_subType"><option value="">-- เลือกชนิดก่อน --</option></select></div>
+<div class="col-md-4"><label class="form-label fw-semibold">ยี่ห้อ <span class="text-danger">*</span></label><input type="text" class="form-control" id="mf_brand" placeholder="เช่น QLCM"></div>
+<div class="col-md-4"><label class="form-label fw-semibold">รุ่น <span class="text-danger">*</span></label><input type="text" class="form-control" id="mf_model" placeholder="เช่น QD5523"></div>
+<div class="col-md-4"><label class="form-label fw-semibold">Serial No.</label><input type="text" class="form-control" id="mf_serial"></div>
+<div class="col-md-3"><label class="form-label fw-semibold">ปีผลิต</label><input type="text" class="form-control" id="mf_year" placeholder="2023"></div>
+<div class="col-md-3"><label class="form-label fw-semibold">สี</label>
+<select class="form-select" id="mf_color" onchange="onColorChange()"><option value="เหลือง">เหลือง</option><option value="ส้ม">ส้ม</option><option value="เขียวเทา">เขียวเทา</option><option value="น้ำเงิน">น้ำเงิน</option><option value="แดง">แดง</option><option value="ขาว">ขาว</option><option value="อื่นๆ">อื่นๆ</option></select></div>
+<div class="col-md-3" id="colorTextWrap" style="display:none;"><label class="form-label fw-semibold">ระบุสี</label><input type="text" class="form-control" id="mf_colorText"></div>
+<div class="col-md-3 mf-tower" style="display:none;"><label class="form-label fw-semibold">Mast Section</label><input type="text" class="form-control" id="mf_mastSection" placeholder="L68B(2x2)"></div>
+<div class="col-md-3 mf-tower" style="display:none;"><label class="form-label fw-semibold">ความสูงใช้งาน (ม.)</label><input type="number" step="0.1" class="form-control" id="mf_operatingHeight" placeholder="34.5"></div>
+<div class="col-md-3 mf-hoist" style="display:none;"><label class="form-label fw-semibold">ความเร็ว</label><input type="text" class="form-control" id="mf_speed" placeholder="40 m/min"></div>
+<div class="col-md-3 mf-hoist" style="display:none;"><label class="form-label fw-semibold">Inverter</label><input type="text" class="form-control" id="mf_inverter"></div>
+<div class="col-md-6"><label class="form-label fw-semibold">สถานที่เก็บกอง</label>
+<select class="form-select" id="mf_storageLocation" onchange="onStorageChange()"><option value="headquarters">สำนักงานใหญ่</option><option value="lamlukka">ลำลูกกา</option><option value="other">อื่นๆ</option></select></div>
+<div class="col-md-6" id="storageTextWrap" style="display:none;"><label class="form-label fw-semibold">ระบุสถานที่</label><input type="text" class="form-control" id="mf_storageLocationText"></div>
+<div class="col-12"><label class="form-label fw-semibold">ตำหนิ / รายละเอียดพิเศษ</label><textarea class="form-control" id="mf_defects" rows="2"></textarea></div>
+<div class="col-12"><label class="form-label fw-semibold">หมายเหตุ</label><textarea class="form-control" id="mf_note" rows="2"></textarea></div>
+</div>
+</div>
+<div id="mTab-photos" style="display:none;">
+<p class="text-muted small mb-3">ย่อภาพอัตโนมัติ สูงสุด 600px JPEG 65%</p>
+<div class="d-flex flex-wrap gap-2 mb-3" id="machinePhotoList"></div>
+<label class="photo-add" title="เพิ่มรูป"><i class="bi bi-plus-lg"></i><input type="file" id="mf_photoInput" accept="image/*" multiple style="display:none;" onchange="handleMachinePhotos(this.files)"></label>
+<hr class="my-4">
+<p class="fw-semibold mb-2">รูป Serial No. Plate</p>
+<div class="d-flex align-items-center gap-3"><div id="serialPlatePreview"></div><label class="btn btn-outline-secondary btn-sm"><i class="bi bi-upload"></i> อัพโหลด<input type="file" id="mf_serialPlate" accept="image/*" style="display:none;" onchange="handleSerialPlateUpload(this.files)"></label></div>
+</div>
+<div id="mTab-docs" style="display:none;">
+<div class="mb-4"><p class="fw-semibold mb-2"><i class="bi bi-file-earmark-pdf text-danger me-1"></i>เสปคชีท PDF</p><div id="specSheetPreview" class="mb-2"></div><label class="btn btn-outline-danger btn-sm"><i class="bi bi-upload"></i> อัพโหลด PDF<input type="file" id="mf_specSheet" accept="application/pdf" style="display:none;" onchange="handleDocUpload('specSheet',this.files)"></label></div>
+<div><p class="fw-semibold mb-2"><i class="bi bi-file-earmark-check text-success me-1"></i>ใบตรวจความปลอดภัยครั้งแรก PDF</p><div id="safetyInspPreview" class="mb-2"></div><label class="btn btn-outline-success btn-sm"><i class="bi bi-upload"></i> อัพโหลด PDF<input type="file" id="mf_safetyInsp" accept="application/pdf" style="display:none;" onchange="handleDocUpload('safetyInsp',this.files)"></label></div>
+</div>
+</div>
+<div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button><button class="btn btn-primary" onclick="saveMachine()"><i class="bi bi-check-lg"></i> บันทึก</button></div>
+</div></div></div>
+
+<!-- Job Modal -->
+<div class="modal fade" id="modalJob" tabindex="-1"><div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">เปิดงานเช่าใหม่</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<div class="step-bar" id="jobStepBar"></div>
+<div id="jobStep1">
+<h6 class="fw-bold mb-3">ขั้นตอนที่ 1: เลือกเครื่องจักร</h6>
+<div class="row g-2 mb-3">
+<div class="col-sm-4"><select class="form-select form-select-sm" id="jobFilterType" onchange="renderJobMachineList()"><option value="">ทุกชนิด</option><option value="towercrane">Tower Crane</option><option value="derriccrane">Derrick Crane</option><option value="hoist">Passenger Hoist</option></select></div>
+<div class="col-sm-4"><select class="form-select form-select-sm" id="jobFilterStatus" onchange="renderJobMachineList()"><option value="available">ว่าง</option><option value="">ทุกสถานะ</option></select></div>
+</div>
+<div id="jobMachineList" class="row g-2"></div>
+<input type="hidden" id="jf_machineId">
+</div>
+<div id="jobStep2" style="display:none;">
+<h6 class="fw-bold mb-3">ขั้นตอนที่ 2: ลูกค้า &amp; โครงการ</h6>
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label fw-semibold">ลูกค้า <span class="text-danger">*</span></label><select class="form-select" id="jf_customerId" onchange="loadProjectOptions()"><option value="">-- เลือกลูกค้า --</option></select></div>
+<div class="col-md-6"><label class="form-label fw-semibold">โครงการ <span class="text-danger">*</span></label><select class="form-select" id="jf_projectId" onchange="onProjectChange()"><option value="">-- เลือกโครงการ --</option></select></div>
+<div class="col-md-6"><label class="form-label fw-semibold">ชื่อโครงการ (แสดงในรายงาน)</label><input type="text" class="form-control" id="jf_projectName"></div>
+<div class="col-md-6"><label class="form-label fw-semibold">สถานที่ติดตั้ง</label><input type="text" class="form-control" id="jf_projectLocation"></div>
+</div>
+</div>
+<div id="jobStep3" style="display:none;">
+<h6 class="fw-bold mb-3">ขั้นตอนที่ 3: วันที่ &amp; ค่าเช่า</h6>
+<div class="row g-3">
+<div class="col-md-4"><label class="form-label fw-semibold">วันที่ติดตั้งเสร็จ</label><input type="date" class="form-control" id="jf_installationDate"></div>
+<div class="col-md-4"><label class="form-label fw-semibold">วันที่ตรวจสภาพผ่าน</label><input type="date" class="form-control" id="jf_inspectionDate"></div>
+<div class="col-md-4"><label class="form-label fw-semibold">วันเริ่มคิดค่าเช่า <span class="text-danger">*</span></label><input type="date" class="form-control" id="jf_billingStartDate"></div>
+<div class="col-md-4" id="jf_serviceTypeWrap"><label class="form-label fw-semibold">รูปแบบบริการ</label><select class="form-select" id="jf_serviceType"><option value="machine_only">เช่าเฉพาะเครื่องจักร</option><option value="with_operator">เช่าพร้อมพนักงาน</option></select></div>
+<div class="col-md-4"><label class="form-label fw-semibold">ค่าเช่ารายเดือน (บาท) <span class="text-danger">*</span></label><input type="number" class="form-control" id="jf_monthlyRate" placeholder="150000"></div>
+<div class="col-md-4" id="jf_otRateWrap"><label class="form-label fw-semibold">อัตรา OT/ชั่วโมง (บาท)</label><input type="number" class="form-control" id="jf_otRate" placeholder="500"></div>
+<div class="col-12"><label class="form-label fw-semibold">หมายเหตุสัญญา</label><textarea class="form-control" id="jf_contractNote" rows="2"></textarea></div>
+</div>
+</div>
+<div id="jobStep4" style="display:none;">
+<h6 class="fw-bold mb-3">ขั้นตอนที่ 4: ยืนยัน</h6>
+<div id="jobConfirmSummary" class="scard" style="background:#f8f9fa;"></div>
+<div class="mt-3"><p class="fw-semibold mb-2 small"><i class="bi bi-file-earmark-check text-primary me-1"></i>ใบงานติดตั้งเสร็จ PDF (ถ้ามี)</p><div id="installDocPreview" class="mb-2"></div><label class="btn btn-outline-primary btn-sm"><i class="bi bi-upload"></i> อัพโหลด PDF<input type="file" id="jf_installDoc" accept="application/pdf" style="display:none;" onchange="handleJobDocUpload(this.files)"></label></div>
+</div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-secondary btn-sm" id="btnJobPrev" onclick="jobStepNav(-1)" style="display:none;"><i class="bi bi-arrow-left"></i> ย้อนกลับ</button>
+<button class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+<button class="btn btn-primary" id="btnJobNext" onclick="jobStepNav(1)">ถัดไป <i class="bi bi-arrow-right"></i></button>
+<button class="btn btn-success" id="btnJobOpen" style="display:none;" onclick="confirmOpenJob()"><i class="bi bi-check-lg"></i> เปิดงาน</button>
+</div>
+</div></div></div>
+
+<!-- Close Job Modal -->
+<div class="modal fade" id="modalCloseJob" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">ปิดงาน</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<input type="hidden" id="closeJobId">
+<div id="closeJobInfo" class="alert alert-info small mb-3"></div>
+<div class="mb-3"><label class="form-label fw-semibold">วันที่ปิดงาน <span class="text-danger">*</span></label><input type="date" class="form-control" id="cj_closedDate"></div>
+<div class="mb-3"><label class="form-label fw-semibold">สถานที่เก็บกอง</label>
+<select class="form-select" id="cj_storageLocation" onchange="document.getElementById('cj_storageTextWrap').style.display=this.value==='other'?'':'none'"><option value="headquarters">สำนักงานใหญ่</option><option value="lamlukka">ลำลูกกา</option><option value="other">อื่นๆ</option></select></div>
+<div class="mb-3" id="cj_storageTextWrap" style="display:none;"><label class="form-label fw-semibold">ระบุสถานที่</label><input type="text" class="form-control" id="cj_storageLocationText"></div>
+<div class="mb-3"><label class="form-label fw-semibold">หมายเหตุ</label><textarea class="form-control" id="cj_note" rows="2"></textarea></div>
+</div>
+<div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button><button class="btn btn-danger" onclick="confirmCloseJob()"><i class="bi bi-x-circle"></i> ยืนยันปิดงาน</button></div>
+</div></div></div>
+
+<!-- Billing Modal -->
+<div class="modal fade" id="modalBilling" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title" id="modalBillingTitle">รายละเอียดงวด</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<input type="hidden" id="bf_id">
+<div id="billingPeriodInfo" class="row g-2 mb-3 p-3 bg-light rounded small"></div>
+<div id="billingLockedAlert" class="alert alert-success small" style="display:none;"><i class="bi bi-lock-fill"></i> ยืนยันแล้ว — แก้ไขยอดไม่ได้ (เพิ่มหมายเหตุได้)</div>
+<div id="otSection">
+<div class="d-flex justify-content-between align-items-center mb-2"><strong>รายการ OT</strong><button class="btn btn-outline-primary btn-sm" id="btnAddOT" onclick="addOTEntry()"><i class="bi bi-plus-lg"></i> เพิ่ม OT</button></div>
+<div id="otEntriesList"></div>
+</div>
+<div class="border-top pt-3 mt-2">
+<div class="row justify-content-end"><div class="col-md-6">
+<table class="table table-sm mb-0">
+<tr><td>ค่าเช่า</td><td class="text-end fw-semibold" id="bf_rentalAmt">-</td></tr>
+<tr><td>OT รวม</td><td class="text-end fw-semibold text-primary" id="bf_otAmt">0</td></tr>
+<tr class="table-light"><td><strong>ก่อน VAT</strong></td><td class="text-end fw-bold" id="bf_subtotal">-</td></tr>
+<tr><td>VAT 7%</td><td class="text-end" id="bf_vat">-</td></tr>
+<tr class="table-primary"><td><strong>รวมทั้งสิ้น</strong></td><td class="text-end fw-bold fs-6" id="bf_total">-</td></tr>
+</table>
+</div></div>
+</div>
+<div class="border-top pt-3 mt-2">
+<div class="row g-2">
+<div class="col-md-4"><label class="form-label fw-semibold small">เลขที่ใบแจ้งหนี้</label><input type="text" class="form-control form-control-sm" id="bf_invoiceNo"></div>
+<div class="col-md-4"><label class="form-label fw-semibold small">SO No.</label><input type="text" class="form-control form-control-sm" id="bf_soNo"></div>
+<div class="col-md-4"><label class="form-label fw-semibold small">วันที่ใบแจ้งหนี้</label><input type="date" class="form-control form-control-sm" id="bf_invoiceDate"></div>
+<div class="col-md-4"><label class="form-label fw-semibold small">สถานะ</label>
+<select class="form-select form-select-sm" id="bf_status"><option value="pending">รอออกใบแจ้งหนี้</option><option value="invoiced">ออกแล้ว</option><option value="paid">ชำระแล้ว</option></select></div>
+<div class="col-12"><label class="form-label fw-semibold small">หมายเหตุ</label><textarea class="form-control form-control-sm" id="bf_note" rows="2"></textarea></div>
+</div>
+</div>
+<div class="border-top pt-3 mt-2">
+<p class="fw-semibold mb-2 small"><i class="bi bi-file-earmark-check text-primary me-1"></i>ใบงานติดตั้งเสร็จ (งวดนี้) PDF</p>
+<div id="periodInstallDocPreview" class="mb-2"></div>
+<label class="btn btn-outline-primary btn-sm"><i class="bi bi-upload"></i> อัพโหลด PDF<input type="file" id="bf_installDoc" accept="application/pdf" style="display:none;" onchange="handlePeriodDocUpload(this.files)"></label>
+</div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-outline-info btn-sm" id="btnPreviewInvoice" onclick="openInvoiceModal()"><i class="bi bi-eye"></i> จำลองใบแจ้งหนี้</button>
+<button class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
+<button class="btn btn-primary" id="btnSaveBilling" onclick="saveBillingPeriod()"><i class="bi bi-check-lg"></i> บันทึก</button>
+</div>
+</div></div></div>
+
+<!-- Invoice Modal -->
+<div class="modal fade" id="modalInvoice" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title">จำลองใบแจ้งหนี้</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body"><div id="invoicePreviewContent"></div></div>
+<div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button><button class="btn btn-success" id="btnConfirmInvoice" onclick="confirmInvoice()"><i class="bi bi-lock-fill"></i> ยืนยัน &amp; ล็อคยอด</button></div>
+</div></div></div>
+
+<!-- Customer Modal -->
+<div class="modal fade" id="modalCustomer" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title" id="modalCustomerTitle">เพิ่มลูกค้า</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<input type="hidden" id="cf_id">
+<div class="mb-3"><label class="form-label fw-semibold">ชื่อลูกค้า / บริษัท <span class="text-danger">*</span></label><input type="text" class="form-control" id="cf_name"></div>
+<div class="mb-3"><label class="form-label fw-semibold">ผู้ติดต่อ</label><input type="text" class="form-control" id="cf_contact"></div>
+<div class="mb-3"><label class="form-label fw-semibold">เบอร์โทร</label><input type="text" class="form-control" id="cf_phone"></div>
+<div class="mb-3"><label class="form-label fw-semibold">อีเมล</label><input type="email" class="form-control" id="cf_email"></div>
+<div class="mb-3"><label class="form-label fw-semibold">ที่อยู่</label><textarea class="form-control" id="cf_address" rows="2"></textarea></div>
+<div class="mb-3"><label class="form-label fw-semibold">หมายเหตุ</label><textarea class="form-control" id="cf_note" rows="2"></textarea></div>
+</div>
+<div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button><button class="btn btn-primary" onclick="saveCustomer()"><i class="bi bi-check-lg"></i> บันทึก</button></div>
+</div></div></div>
+
+<!-- Project Modal -->
+<div class="modal fade" id="modalProject" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title" id="modalProjectTitle">เพิ่มโครงการ</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<input type="hidden" id="pf_id"><input type="hidden" id="pf_customerId">
+<div class="mb-3"><label class="form-label fw-semibold">ชื่อโครงการ <span class="text-danger">*</span></label><input type="text" class="form-control" id="pf_name"></div>
+<div class="mb-3"><label class="form-label fw-semibold">สถานที่</label><input type="text" class="form-control" id="pf_location"></div>
+<div class="mb-3"><label class="form-label fw-semibold">หมายเหตุ</label><textarea class="form-control" id="pf_note" rows="2"></textarea></div>
+</div>
+<div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button><button class="btn btn-primary" onclick="saveProject()"><i class="bi bi-check-lg"></i> บันทึก</button></div>
+</div></div></div>
+
+<!-- User Modal -->
+<div class="modal fade" id="modalUser" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title" id="modalUserTitle">เพิ่มผู้ใช้</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<input type="hidden" id="uf_id">
+<div class="mb-3"><label class="form-label fw-semibold">Username <span class="text-danger">*</span></label><input type="text" class="form-control" id="uf_username"></div>
+<div class="mb-3"><label class="form-label fw-semibold">ชื่อแสดง <span class="text-danger">*</span></label><input type="text" class="form-control" id="uf_displayName"></div>
+<div class="mb-3" id="uf_pinWrap"><label class="form-label fw-semibold">PIN 4 หลัก <span class="text-danger">*</span></label><input type="password" class="form-control" id="uf_pin" maxlength="4" inputmode="numeric"></div>
+<div class="mb-3"><label class="form-label fw-semibold">สิทธิ์</label><select class="form-select" id="uf_role"><option value="view">ดูข้อมูล (View)</option><option value="full">เพิ่ม/แก้ไข/ลบ (Full)</option><option value="admin">ผู้ดูแลระบบ (Admin)</option></select></div>
+<div class="mb-3" id="uf_newPinWrap" style="display:none;"><label class="form-label fw-semibold">PIN ใหม่ (เว้นว่างถ้าไม่เปลี่ยน)</label><input type="password" class="form-control" id="uf_newPin" maxlength="4" inputmode="numeric"></div>
+</div>
+<div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button><button class="btn btn-primary" onclick="saveUser()"><i class="bi bi-check-lg"></i> บันทึก</button></div>
+</div></div></div>
+
+<!-- Machine Detail Modal -->
+<div class="modal fade" id="modalMachineDetail" tabindex="-1"><div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title" id="modalMachineDetailTitle">รายละเอียดเครื่องจักร</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body" id="machineDetailBody"></div>
+</div></div></div>
+
+<!-- Job Detail Modal -->
+<div class="modal fade" id="modalJobDetail" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title" id="modalJobDetailTitle">รายละเอียด Job</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body" id="jobDetailBody"></div>
+</div></div></div>
+
+<div id="toastContainer" class="toast-cont"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ============================================================
+   UTILS & DATA LAYER
+   ============================================================ */
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function fmtNum(n){return Number(n||0).toLocaleString('th-TH');}
+function fmtDate(s){if(!s)return'-';try{const d=new Date(s+'T00:00:00');return d.toLocaleDateString('th-TH',{year:'numeric',month:'short',day:'numeric'});}catch(e){return s;}}
+function fmtDT(s){if(!s)return'-';try{return new Date(s).toLocaleString('th-TH');}catch(e){return s;}}
+function thaiYear(y){return y+543;}
+function nowISO(){return new Date().toISOString();}
+function todayStr(){return new Date().toISOString().split('T')[0];}
+
+/* localStorage collections */
+const KEYS={
+  users:'mm_users_v8',customers:'mm_customers_v8',projects:'mm_projects_v8',
+  machines:'mm_machines_v8',jobs:'mm_jobs_v8',billing:'mm_billing_v8',
+  auditlog:'mm_auditlog_v8'
+};
+/* In-memory cache — eliminates redundant localStorage reads */
+const _cache={};
+function load(k){
+  if(_cache[k]!==undefined)return _cache[k];
+  try{_cache[k]=JSON.parse(localStorage.getItem(KEYS[k])||'[]');}
+  catch(e){_cache[k]=[];}
+  return _cache[k];
+}
+function save(k,arr){
+  _cache[k]=arr;
+  localStorage.setItem(KEYS[k],JSON.stringify(arr));
+}
+function invalidateCache(k){if(k)delete _cache[k];else Object.keys(_cache).forEach(key=>delete _cache[key]);}
+
+/* Debounce utility */
+function debounce(fn,ms){
+  let t;
+  return function(...args){clearTimeout(t);t=setTimeout(()=>fn.apply(this,args),ms);};
+}
+const _debouncedRenderMachines=debounce(()=>renderMachines(),280);
+const _debouncedRenderJobs=debounce(()=>renderJobs(),280);
+
+/* Session */
+const SESSION_KEY='mm_session_v8';
+function getSession(){try{return JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');}catch(e){return null;}}
+function setSession(u){sessionStorage.setItem(SESSION_KEY,JSON.stringify(u));}
+function clearSession(){sessionStorage.removeItem(SESSION_KEY);}
+function currentUser(){return getSession();}
+function hasRole(minRole){
+  const u=currentUser();if(!u)return false;
+  const levels={view:1,full:2,admin:3};
+  return (levels[u.role]||0)>=(levels[minRole]||0);
+}
+function canEdit(){return hasRole('full');}
+function isAdmin(){return hasRole('admin');}
+
+/* Audit Log — deferred write so it never blocks UI */
+let _auditQueue=[];
+let _auditFlushTimer=null;
+function auditLog(action,detail){
+  const u=currentUser();
+  _auditQueue.push({id:uid(),at:nowISO(),user:u?u.username:'system',role:u?u.role:'',action,detail:detail||''});
+  if(_auditFlushTimer)clearTimeout(_auditFlushTimer);
+  _auditFlushTimer=setTimeout(()=>{
+    if(!_auditQueue.length)return;
+    const log=load('auditlog');
+    _auditQueue.forEach(e=>log.unshift(e));
+    _auditQueue=[];
+    if(log.length>500)log.splice(500);
+    save('auditlog',log);
+  },600);
+}
+
+/* Toast */
+function showToast(msg,type='success'){
+  const id='t'+uid();
+  const el=document.createElement('div');
+  el.className=`toast align-items-center text-bg-${type} border-0`;
+  el.id=id;el.setAttribute('role','alert');
+  el.innerHTML=`<div class="d-flex"><div class="toast-body">${msg}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+  document.getElementById('toastContainer').appendChild(el);
+  const t=new bootstrap.Toast(el,{delay:3000});
+  t.show();
+  el.addEventListener('hidden.bs.toast',()=>el.remove());
+}
+
+/* IndexedDB for documents */
+let idb=null;
+function initIDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('MachineRentDocs',1);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains('docs'))db.createObjectStore('docs',{keyPath:'id'});
+    };
+    req.onsuccess=e=>{idb=e.target.result;resolve(idb);};
+    req.onerror=()=>reject(req.error);
+  });
+}
+function idbSave(doc){
+  return new Promise((resolve,reject)=>{
+    if(!idb){resolve(null);return;}
+    const tx=idb.transaction('docs','readwrite');
+    tx.objectStore('docs').put(doc);
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+  });
+}
+function idbGet(id){
+  return new Promise((resolve)=>{
+    if(!idb){resolve(null);return;}
+    const tx=idb.transaction('docs','readonly');
+    const req=tx.objectStore('docs').get(id);
+    req.onsuccess=()=>resolve(req.result||null);
+    req.onerror=()=>resolve(null);
+  });
+}
+function idbDelete(id){
+  return new Promise((resolve)=>{
+    if(!idb){resolve();return;}
+    const tx=idb.transaction('docs','readwrite');
+    tx.objectStore('docs').delete(id);
+    tx.oncomplete=resolve;tx.onerror=resolve;
+  });
+}
+
+/* Image compression */
+function compressImage(file){
+  return new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const MAX=600;
+        let w=img.width,h=img.height;
+        if(w>MAX){h=Math.round(h*MAX/w);w=MAX;}
+        if(h>MAX){w=Math.round(w*MAX/h);h=MAX;}
+        const cv=document.createElement('canvas');
+        cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(cv.toDataURL('image/jpeg',0.65));
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* Billing calculations */
+function generateBillingPeriods(billingStartDate,endDateStr){
+  const periods=[];
+  let start=new Date(billingStartDate+'T00:00:00');
+  const limit=new Date(endDateStr+'T23:59:59');
+  let num=1;
+  while(start<=limit&&num<=120){
+    const end=new Date(start);
+    end.setMonth(end.getMonth()+1);
+    end.setDate(end.getDate()-1);
+    end.setHours(23,59,59);
+    const isFullMonth=end<=limit;
+    const actualEnd=isFullMonth?end:limit;
+    const daysInPeriod=Math.round((actualEnd-start)/86400000)+1;
+    periods.push({
+      periodNumber:num,
+      startDate:start.toISOString().split('T')[0],
+      endDate:actualEnd.toISOString().split('T')[0],
+      daysInPeriod,isFullMonth
+    });
+    const nextStart=new Date(start);
+    nextStart.setMonth(nextStart.getMonth()+1);
+    start=nextStart;
+    num++;
+    if(!isFullMonth)break;
+  }
+  return periods;
+}
+function calcPeriodRental(monthlyRate,daysInPeriod,isFullMonth){
+  return isFullMonth?monthlyRate:Math.round(monthlyRate/30*daysInPeriod);
+}
+function calcOTTotal(otEntries){
+  return (otEntries||[]).reduce((s,e)=>s+(Number(e.amount)||0),0);
+}
+function calcTotals(rentalAmt,otAmt){
+  const subtotal=rentalAmt+otAmt;
+  const vat=Math.round(subtotal*0.07);
+  return{subtotal,vat,total:subtotal+vat};
+}
+function getOverdueAlerts(){
+  const bps=load('billing');
+  const today=new Date();
+  return bps.filter(p=>{
+    if(!p.isFullMonth||p.status!=='pending')return false;
+    const alertDate=new Date(p.endDate+'T00:00:00');
+    alertDate.setDate(alertDate.getDate()+2);
+    return today>=alertDate;
+  });
+}
+
+/* Job number */
+function generateJobNo(){
+  const ty=new Date().getFullYear()+543;
+  const jobs=load('jobs');
+  const existing=jobs.filter(j=>j.jobNo&&j.jobNo.startsWith(`JOB-${ty}`));
+  return `JOB-${ty}-${String(existing.length+1).padStart(3,'0')}`;
+}
+
+/* Machine type labels */
+const TYPE_LABELS={towercrane:'ทาวเวอร์เครน',derriccrane:'เดอริคเครน',hoist:'ลิฟท์ก่อสร้าง'};
+const TYPE_SHORT={towercrane:'Tower Crane',derriccrane:'Derrick Crane',hoist:'Passenger Hoist'};
+const SUBTYPES={
+  towercrane:['Hammer Head','Luffing Jib','Topless Tower Crane'],
+  derriccrane:['360 degree (หมุนรอบตัว)','270 degree (ชนิดสามขา)'],
+  hoist:['ตู้คู่ (Twin cage)','ตู้เดี่ยว (Single cage)']
+};
+const COLORS_MAP={
+  'เหลือง':'#FFD700','ส้ม':'#FF8C00','เขียวเทา':'#6B8E6B',
+  'น้ำเงิน':'#1E90FF','แดง':'#DC143C','ขาว':'#F0F0F0','อื่นๆ':'#888'
+};
+const STORAGE_LABELS={headquarters:'สำนักงานใหญ่',lamlukka:'ลำลูกกา',other:'อื่นๆ'};
+const ROLE_LABELS={admin:'ผู้ดูแลระบบ',full:'Full',view:'View'};
+const SERVICE_LABELS={machine_only:'เช่าเฉพาะเครื่อง',with_operator:'พร้อมพนักงาน'};
+
+function colorDot(color){
+  const c=COLORS_MAP[color]||'#888';
+  return `<span class="cdot" style="background:${c}"></span>${color}`;
+}
+function spBadge(status){
+  const map={available:'ว่าง',reserved:'จอง',rented:'เช่าอยู่',pending:'รอออกใบแจ้งหนี้',invoiced:'ออกแล้ว',paid:'ชำระแล้ว',active:'กำลังเช่า',closed:'ปิดแล้ว'};
+  return `<span class="sp sp-${status}">${map[status]||status}</span>`;
+}
+
+/* ============================================================
+   AUTH & LOGIN
+   ============================================================ */
+let _pinBuf='';
+function pinPress(d){
+  if(_pinBuf.length>=4)return;
+  _pinBuf+=d;
+  updatePinDisplay();
+  if(_pinBuf.length===4)setTimeout(doLogin,200);
+}
+function pinClear(){
+  _pinBuf=_pinBuf.slice(0,-1)||'';
+  updatePinDisplay();
+  document.getElementById('loginError').style.display='none';
+}
+function updatePinDisplay(){
+  const dots=_pinBuf.replace(/./g,'●')+' _ _ _ _'.split(' ').slice(_pinBuf.length).join(' ');
+  const filled='●'.repeat(_pinBuf.length);
+  const empty='_'.repeat(4-_pinBuf.length);
+  document.getElementById('pinDisplay').textContent=filled+(empty?' '+empty.split('').join(' '):'');
+  if(_pinBuf.length===0)document.getElementById('pinDisplay').textContent='_ _ _ _';
+}
+function doLogin(){
+  const selEl=document.getElementById('selLoginUser');
+  const userId=selEl.value;
+  const users=load('users');
+  const u=users.find(x=>x.id===userId);
+  if(!u){document.getElementById('loginError').style.display='';_pinBuf='';updatePinDisplay();return;}
+  if(u.pin===_pinBuf){
+    setSession({id:u.id,username:u.username,displayName:u.displayName,role:u.role});
+    document.getElementById('loginError').style.display='none';
+    _pinBuf='';updatePinDisplay();
+    startApp();
+  }else{
+    document.getElementById('loginError').style.display='';
+    _pinBuf='';updatePinDisplay();
+  }
+}
+function doLogout(){
+  clearSession();
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  _pinBuf='';updatePinDisplay();
+  populateLoginUsers();
+}
+function populateLoginUsers(){
+  const sel=document.getElementById('selLoginUser');
+  const users=load('users');
+  sel.innerHTML=users.map(u=>`<option value="${u.id}">${u.displayName} (${ROLE_LABELS[u.role]||u.role})</option>`).join('');
+}
+
+/* ============================================================
+   ROUTER & NAVIGATION
+   ============================================================ */
+const PAGE_TITLES={dashboard:'แดชบอร์ด',machines:'เครื่องจักร',jobs:'งานเช่า',billing:'การเรียกเก็บเงิน',report:'รายงาน',settings:'ตั้งค่าระบบ'};
+let _currentPage='dashboard';
+
+function navigate(page){
+  _currentPage=page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg=document.getElementById('page-'+page);
+  if(pg)pg.classList.add('active');
+  document.querySelectorAll('.nav-lnk').forEach(a=>{
+    a.classList.toggle('active',a.dataset.page===page);
+  });
+  document.getElementById('pageTitle').textContent=PAGE_TITLES[page]||page;
+  // Render page content
+  if(page==='dashboard')renderDashboard();
+  else if(page==='machines')renderMachines();
+  else if(page==='jobs')renderJobs();
+  else if(page==='billing')renderBillingPage();
+  else if(page==='report'){showReportTab('forecast');renderForecast();}
+  else if(page==='settings'){showSettingsTab('customers');renderCustomers();}
+}
+
+function showReportTab(tab){
+  ['forecast','machine','summary'].forEach(t=>{
+    document.getElementById('reportTab-'+t).style.display=t===tab?'':'none';
+    const el=document.getElementById('rtab-'+t);
+    if(el){el.classList.toggle('active',t===tab);}
+  });
+  if(tab==='forecast')renderForecast();
+  else if(tab==='machine'){populateHistoryMachineSelect();renderMachineHistory();}
+  else if(tab==='summary')renderSummary();
+}
+
+function showSettingsTab(tab){
+  ['customers','users','auditlog'].forEach(t=>{
+    document.getElementById('settingsTab-'+t).style.display=t===tab?'':'none';
+    const el=document.getElementById('stab-'+t);
+    if(el)el.classList.toggle('active',t===tab);
+  });
+  if(tab==='customers')renderCustomers();
+  else if(tab==='users')renderUsers();
+  else if(tab==='auditlog')renderAuditLog();
+}
+
+function showMachineTab(tab){
+  ['info','photos','docs'].forEach(t=>{
+    document.getElementById('mTab-'+t).style.display=t===tab?'':'none';
+    const el=document.getElementById('mtab-'+t);
+    if(el)el.classList.toggle('active',t===tab);
+  });
+}
+</script>
+<script>
+/* ============================================================
+   MACHINES
+   ============================================================ */
+let _machinePhotos=[];  // temp photos during edit
+let _serialPlateData=null;
+let _docPending={};  // {specSheet:{name,dataUrl or base64}, safetyInsp:{...}}
+
+function onMachineTypeChange(){
+  const t=document.getElementById('mf_type').value;
+  // show/hide type-specific fields
+  document.querySelectorAll('.mf-tower').forEach(el=>el.style.display=t==='towercrane'?'':'none');
+  document.querySelectorAll('.mf-hoist').forEach(el=>el.style.display=t==='hoist'?'':'none');
+  // populate subtypes
+  const sel=document.getElementById('mf_subType');
+  const opts=SUBTYPES[t]||[];
+  sel.innerHTML=opts.map(s=>`<option value="${s}">${s}</option>`).join('');
+  if(!opts.length)sel.innerHTML='<option value="">-- ไม่มีประเภทย่อย --</option>';
+  // hide service type for hoist
+  const jtw=document.getElementById('jf_serviceTypeWrap');
+  if(jtw)jtw.style.display=t==='hoist'?'none':'';
+}
+function onColorChange(){
+  const v=document.getElementById('mf_color').value;
+  document.getElementById('colorTextWrap').style.display=v==='อื่นๆ'?'':'none';
+}
+function onStorageChange(){
+  const v=document.getElementById('mf_storageLocation').value;
+  document.getElementById('storageTextWrap').style.display=v==='other'?'':'none';
+}
+
+function openMachineModal(machineId){
+  if(!canEdit()){showToast('ไม่มีสิทธิ์แก้ไข','warning');return;}
+  _machinePhotos=[];_serialPlateData=null;_docPending={};
+  const isNew=!machineId;
+  document.getElementById('modalMachineTitle').textContent=isNew?'เพิ่มเครื่องจักร':'แก้ไขเครื่องจักร';
+  // reset form
+  ['mf_id','mf_code','mf_brand','mf_model','mf_serial','mf_year','mf_mastSection','mf_operatingHeight','mf_speed','mf_inverter','mf_defects','mf_note','mf_storageLocationText','mf_colorText'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  document.getElementById('mf_type').value='';
+  document.getElementById('mf_color').value='เหลือง';
+  document.getElementById('mf_storageLocation').value='headquarters';
+  document.getElementById('colorTextWrap').style.display='none';
+  document.getElementById('storageTextWrap').style.display='none';
+  document.querySelectorAll('.mf-tower,.mf-hoist').forEach(el=>el.style.display='none');
+  document.getElementById('mf_subType').innerHTML='<option value="">-- เลือกชนิดก่อน --</option>';
+  document.getElementById('machinePhotoList').innerHTML='';
+  document.getElementById('serialPlatePreview').innerHTML='';
+  document.getElementById('specSheetPreview').innerHTML='';
+  document.getElementById('safetyInspPreview').innerHTML='';
+  if(document.getElementById('mf_photoInput'))document.getElementById('mf_photoInput').value='';
+
+  if(!isNew){
+    const machines=load('machines');
+    const m=machines.find(x=>x.id===machineId);
+    if(!m)return;
+    document.getElementById('mf_id').value=m.id;
+    document.getElementById('mf_code').value=m.code||'';
+    document.getElementById('mf_brand').value=m.brand||'';
+    document.getElementById('mf_model').value=m.model||'';
+    document.getElementById('mf_serial').value=m.serial||'';
+    document.getElementById('mf_year').value=m.year||'';
+    document.getElementById('mf_defects').value=m.defects||'';
+    document.getElementById('mf_note').value=m.note||'';
+    document.getElementById('mf_color').value=m.color||'เหลือง';
+    document.getElementById('mf_storageLocation').value=m.storageLocation||'headquarters';
+    document.getElementById('mf_storageLocationText').value=m.storageLocationText||'';
+    document.getElementById('mf_colorText').value=m.colorText||'';
+    if(m.color==='อื่นๆ')document.getElementById('colorTextWrap').style.display='';
+    if(m.storageLocation==='other')document.getElementById('storageTextWrap').style.display='';
+    // type
+    document.getElementById('mf_type').value=m.machineType||'';
+    onMachineTypeChange();
+    document.getElementById('mf_subType').value=m.subType||'';
+    // type-specific
+    if(m.machineType==='towercrane'){
+      document.getElementById('mf_mastSection').value=m.mastSection||'';
+      document.getElementById('mf_operatingHeight').value=m.operatingHeight||'';
+    }
+    if(m.machineType==='hoist'){
+      document.getElementById('mf_speed').value=m.speed||'';
+      document.getElementById('mf_inverter').value=m.inverter||'';
+    }
+    // photos
+    _machinePhotos=JSON.parse(JSON.stringify(m.photos||[]));
+    renderMachinePhotoList();
+    // serial plate
+    if(m.serialPlate){
+      _serialPlateData=m.serialPlate;
+      document.getElementById('serialPlatePreview').innerHTML=`<img src="${m.serialPlate}" class="photo-thumb">`;
+    }
+    // docs (check IDB)
+    if(m.docRefs){
+      if(m.docRefs.specSheet)renderDocPreview('specSheetPreview',m.docRefs.specSheet,'เสปคชีท');
+      if(m.docRefs.safetyInsp)renderDocPreview('safetyInspPreview',m.docRefs.safetyInsp,'ใบตรวจความปลอดภัย');
+    }
+  }
+  showMachineTab('info');
+  new bootstrap.Modal(document.getElementById('modalMachine')).show();
+}
+
+function renderDocPreview(containerId,docId,label){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  el.innerHTML=`<div class="d-flex align-items-center gap-2 p-2 bg-light rounded">
+    <i class="bi bi-file-earmark-pdf text-danger fs-5"></i>
+    <span class="small">${label}</span>
+    <button class="btn btn-sm btn-outline-primary ms-auto" onclick="previewDoc('${docId}')"><i class="bi bi-eye"></i> Preview</button>
+    <button class="btn btn-sm btn-outline-danger" onclick="removeDocRef('${containerId}','${docId}')"><i class="bi bi-trash"></i></button>
+  </div>`;
+}
+
+async function previewDoc(docId){
+  const doc=await idbGet(docId);
+  if(!doc){showToast('ไม่พบไฟล์','warning');return;}
+  const url=URL.createObjectURL(new Blob([doc.data],{type:doc.mimeType||'application/pdf'}));
+  window.open(url,'_blank');
+}
+
+function removeDocRef(containerId,docId){
+  idbDelete(docId);
+  document.getElementById(containerId).innerHTML='';
+  // remove from _docPending if relevant
+  Object.keys(_docPending).forEach(k=>{if(_docPending[k]&&_docPending[k].id===docId)delete _docPending[k];});
+}
+
+async function handleMachinePhotos(files){
+  for(const f of Array.from(files)){
+    const dataUrl=await compressImage(f);
+    _machinePhotos.push({id:uid(),name:f.name,dataUrl});
+  }
+  renderMachinePhotoList();
+}
+function renderMachinePhotoList(){
+  const el=document.getElementById('machinePhotoList');
+  el.innerHTML=_machinePhotos.map((p,i)=>`
+    <div style="position:relative;display:inline-block;">
+      <img src="${p.dataUrl}" class="photo-thumb" onclick="viewPhoto('${p.dataUrl}')">
+      <button class="btn btn-sm btn-danger" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;padding:0;font-size:.6rem;border-radius:50%;" onclick="removeMachinePhoto(${i})"><i class="bi bi-x"></i></button>
+    </div>`).join('');
+}
+function removeMachinePhoto(i){_machinePhotos.splice(i,1);renderMachinePhotoList();}
+function viewPhoto(src){window.open(src,'_blank');}
+
+async function handleSerialPlateUpload(files){
+  if(!files[0])return;
+  _serialPlateData=await compressImage(files[0]);
+  document.getElementById('serialPlatePreview').innerHTML=`<img src="${_serialPlateData}" class="photo-thumb">`;
+}
+
+async function handleDocUpload(type,files){
+  if(!files[0])return;
+  const f=files[0];
+  const arrBuf=await f.arrayBuffer();
+  const docId=uid();
+  await idbSave({id:docId,name:f.name,mimeType:f.type,data:arrBuf,savedAt:nowISO()});
+  _docPending[type]={id:docId,name:f.name};
+  const previewId=type==='specSheet'?'specSheetPreview':'safetyInspPreview';
+  const label=type==='specSheet'?'เสปคชีท':'ใบตรวจความปลอดภัย';
+  renderDocPreview(previewId,docId,label);
+}
+
+let _jobDocPending=null;
+async function handleJobDocUpload(files){
+  if(!files[0])return;
+  const f=files[0];
+  const arrBuf=await f.arrayBuffer();
+  const docId=uid();
+  await idbSave({id:docId,name:f.name,mimeType:f.type,data:arrBuf,savedAt:nowISO()});
+  _jobDocPending={id:docId,name:f.name};
+  document.getElementById('installDocPreview').innerHTML=`<div class="d-flex align-items-center gap-2 p-2 bg-light rounded"><i class="bi bi-file-earmark-pdf text-primary fs-5"></i><span class="small">${f.name}</span><button class="btn btn-sm btn-outline-primary ms-1" onclick="previewDoc('${docId}')"><i class="bi bi-eye"></i></button></div>`;
+}
+
+let _periodDocPending=null;
+async function handlePeriodDocUpload(files){
+  if(!files[0])return;
+  const f=files[0];
+  const arrBuf=await f.arrayBuffer();
+  const docId=uid();
+  await idbSave({id:docId,name:f.name,mimeType:f.type,data:arrBuf,savedAt:nowISO()});
+  _periodDocPending={id:docId,name:f.name};
+  document.getElementById('periodInstallDocPreview').innerHTML=`<div class="d-flex align-items-center gap-2 p-2 bg-light rounded"><i class="bi bi-file-earmark-pdf text-primary fs-5"></i><span class="small">${f.name}</span><button class="btn btn-sm btn-outline-primary ms-1" onclick="previewDoc('${docId}')"><i class="bi bi-eye"></i></button></div>`;
+}
+
+async function saveMachine(){
+  const code=document.getElementById('mf_code').value.trim();
+  const type=document.getElementById('mf_type').value;
+  const subType=document.getElementById('mf_subType').value;
+  const brand=document.getElementById('mf_brand').value.trim();
+  const model=document.getElementById('mf_model').value.trim();
+  if(!code||!type||!brand||!model){showToast('กรุณากรอกข้อมูลที่จำเป็น (รหัส, ชนิด, ยี่ห้อ, รุ่น)','warning');return;}
+  const machines=load('machines');
+  const existId=document.getElementById('mf_id').value;
+  // check duplicate code
+  const dup=machines.find(m=>m.code===code&&m.id!==existId);
+  if(dup){showToast('รหัสเครื่องจักรซ้ำกัน','danger');return;}
+
+  const color=document.getElementById('mf_color').value;
+  const storLoc=document.getElementById('mf_storageLocation').value;
+  const m={
+    id:existId||uid(),
+    code,machineType:type,subType,brand,model,
+    serial:document.getElementById('mf_serial').value.trim(),
+    year:document.getElementById('mf_year').value.trim(),
+    color,colorText:color==='อื่นๆ'?document.getElementById('mf_colorText').value.trim():'',
+    defects:document.getElementById('mf_defects').value.trim(),
+    note:document.getElementById('mf_note').value.trim(),
+    storageLocation:storLoc,
+    storageLocationText:storLoc==='other'?document.getElementById('mf_storageLocationText').value.trim():'',
+    photos:_machinePhotos,
+    serialPlate:_serialPlateData,
+    availability:existId?(machines.find(x=>x.id===existId)||{availability:'available'}).availability:'available',
+    activeJobId:existId?(machines.find(x=>x.id===existId)||{activeJobId:null}).activeJobId:null,
+    createdAt:existId?(machines.find(x=>x.id===existId)||{createdAt:nowISO()}).createdAt:nowISO(),
+    updatedAt:nowISO()
+  };
+  if(type==='towercrane'){
+    m.mastSection=document.getElementById('mf_mastSection').value.trim();
+    m.operatingHeight=document.getElementById('mf_operatingHeight').value.trim();
+  }
+  if(type==='hoist'){
+    m.speed=document.getElementById('mf_speed').value.trim();
+    m.inverter=document.getElementById('mf_inverter').value.trim();
+  }
+  // docRefs
+  const existing=machines.find(x=>x.id===m.id)||{};
+  m.docRefs=existing.docRefs||{};
+  if(_docPending.specSheet)m.docRefs.specSheet=_docPending.specSheet.id;
+  if(_docPending.safetyInsp)m.docRefs.safetyInsp=_docPending.safetyInsp.id;
+
+  if(existId){
+    const idx=machines.findIndex(x=>x.id===existId);
+    if(idx>=0)machines[idx]=m;else machines.push(m);
+    auditLog('แก้ไขเครื่องจักร',`รหัส ${code}`);
+  }else{
+    machines.push(m);
+    auditLog('เพิ่มเครื่องจักร',`รหัส ${code}`);
+  }
+  save('machines',machines);
+  bootstrap.Modal.getInstance(document.getElementById('modalMachine')).hide();
+  showToast('บันทึกเครื่องจักรเรียบร้อย');
+  renderMachines();
+}
+
+function deleteMachine(machineId){
+  if(!isAdmin()){showToast('เฉพาะ Admin เท่านั้น','warning');return;}
+  const machines=load('machines');
+  const m=machines.find(x=>x.id===machineId);
+  if(!m)return;
+  if(m.activeJobId){showToast('ไม่สามารถลบได้ เนื่องจากมีงานเช่าอยู่','danger');return;}
+  const jobs=load('jobs');
+  const hasJob=jobs.some(j=>j.machineId===machineId);
+  if(hasJob&&!confirm(`เครื่องจักร ${m.code} มีประวัติงานเช่า ต้องการลบจริงหรือไม่?`))return;
+  if(!hasJob&&!confirm(`ยืนยันลบเครื่องจักร ${m.code}?`))return;
+  save('machines',machines.filter(x=>x.id!==machineId));
+  auditLog('ลบเครื่องจักร',`รหัส ${m.code}`);
+  showToast('ลบเครื่องจักรแล้ว');
+  renderMachines();
+}
+
+function renderMachines(){
+  const search=(document.getElementById('filterMachineSearch')||{}).value?.toLowerCase()||'';
+  const type=(document.getElementById('filterMachineType')||{}).value||'';
+  const status=(document.getElementById('filterMachineStatus')||{}).value||'';
+  const machines=load('machines');
+  const jobs=load('jobs');
+  let list=machines;
+  if(search)list=list.filter(m=>(m.code+m.brand+m.model+m.subType).toLowerCase().includes(search));
+  if(type)list=list.filter(m=>m.machineType===type);
+  if(status)list=list.filter(m=>m.availability===status);
+
+  const tbody=document.getElementById('machinesTableBody');
+  if(!tbody)return;
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="9" class="text-center text-muted py-4">ไม่พบข้อมูล</td></tr>`;return;}
+
+  const canE=canEdit();
+  const isAdm=isAdmin();
+  tbody.innerHTML=list.map(m=>{
+    const activeJob=m.activeJobId?jobs.find(j=>j.id===m.activeJobId):null;
+    const storLabel=m.storageLocation==='other'?(m.storageLocationText||'อื่นๆ'):(STORAGE_LABELS[m.storageLocation]||'-');
+    return `<tr>
+      <td><strong>${m.code}</strong></td>
+      <td>${TYPE_SHORT[m.machineType]||m.machineType}</td>
+      <td>${m.subType||'-'}</td>
+      <td>${m.brand} ${m.model}${m.serial?`<br><small class="text-muted">SN:${m.serial}</small>`:''}</td>
+      <td>${colorDot(m.color)}</td>
+      <td>${spBadge(m.availability)}</td>
+      <td class="small">${storLabel}</td>
+      <td class="small">${activeJob?`<a href="#" onclick="viewJobDetail('${activeJob.id}');return false;">${activeJob.jobNo}</a><br>${activeJob.customerName}`:'-'}</td>
+      <td>
+        <button class="btn btn-sm btn-outline-primary me-1" onclick="viewMachineDetail('${m.id}')"><i class="bi bi-eye"></i></button>
+        ${canE?`<button class="btn btn-sm btn-outline-secondary me-1" onclick="openMachineModal('${m.id}')"><i class="bi bi-pencil"></i></button>`:''}
+        ${isAdm&&!m.activeJobId?`<button class="btn btn-sm btn-outline-danger" onclick="deleteMachine('${m.id}')"><i class="bi bi-trash"></i></button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+
+  // also hide add button if no permission
+  const btn=document.getElementById('btnAddMachine');
+  if(btn)btn.style.display=canEdit()?'':'none';
+}
+
+function viewMachineDetail(machineId){
+  const machines=load('machines');
+  const m=machines.find(x=>x.id===machineId);
+  if(!m)return;
+  const jobs=load('jobs');
+  const billing=load('billing');
+  const machineJobs=jobs.filter(j=>j.machineId===machineId);
+  const machineBilling=billing.filter(b=>machineJobs.some(j=>j.id===b.jobId));
+  const totalRevenue=machineBilling.reduce((s,b)=>s+(b.totalAmount||0),0);
+  const paidRevenue=machineBilling.filter(b=>b.status==='paid').reduce((s,b)=>s+(b.totalAmount||0),0);
+
+  document.getElementById('modalMachineDetailTitle').textContent=`เครื่องจักร: ${m.code}`;
+  const body=document.getElementById('machineDetailBody');
+  body.innerHTML=`
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        ${m.photos&&m.photos.length?`<div class="d-flex flex-wrap gap-2 mb-2">${m.photos.map(p=>`<img src="${p.dataUrl}" class="photo-thumb" onclick="viewPhoto('${p.dataUrl}')">`).join('')}</div>`:'<div class="text-muted small">ไม่มีรูปภาพ</div>'}
+        ${m.serialPlate?`<div class="mt-2"><small class="text-muted">Serial Plate:</small><br><img src="${m.serialPlate}" class="photo-thumb mt-1"></div>`:''}
+      </div>
+      <div class="col-md-8">
+        <table class="table table-sm">
+          <tr><th>ชนิด</th><td>${TYPE_LABELS[m.machineType]||m.machineType}</td><th>ประเภทย่อย</th><td>${m.subType||'-'}</td></tr>
+          <tr><th>ยี่ห้อ</th><td>${m.brand}</td><th>รุ่น</th><td>${m.model}</td></tr>
+          <tr><th>Serial No.</th><td>${m.serial||'-'}</td><th>ปีผลิต</th><td>${m.year||'-'}</td></tr>
+          <tr><th>สี</th><td>${colorDot(m.color)}</td><th>สถานะ</th><td>${spBadge(m.availability)}</td></tr>
+          ${m.machineType==='towercrane'?`<tr><th>Mast Section</th><td>${m.mastSection||'-'}</td><th>ความสูง</th><td>${m.operatingHeight||'-'} ม.</td></tr>`:''}
+          ${m.machineType==='hoist'?`<tr><th>ความเร็ว</th><td>${m.speed||'-'}</td><th>Inverter</th><td>${m.inverter||'-'}</td></tr>`:''}
+          <tr><th>ที่เก็บ</th><td colspan="3">${m.storageLocation==='other'?(m.storageLocationText||'อื่นๆ'):(STORAGE_LABELS[m.storageLocation]||'-')}</td></tr>
+          ${m.defects?`<tr><th>ตำหนิ</th><td colspan="3">${m.defects}</td></tr>`:''}
+        </table>
+      </div>
+    </div>
+    <div class="row g-3 mb-4">
+      <div class="col-md-3"><div class="scard text-center"><div class="num fw-bold fs-4">${machineJobs.length}</div><div class="small text-muted">จำนวน Jobs</div></div></div>
+      <div class="col-md-3"><div class="scard text-center"><div class="num fw-bold fs-4 text-primary">${fmtNum(totalRevenue)}</div><div class="small text-muted">รายได้สะสม (บาท รวมVAT)</div></div></div>
+      <div class="col-md-3"><div class="scard text-center"><div class="num fw-bold fs-4 text-success">${fmtNum(paidRevenue)}</div><div class="small text-muted">ชำระแล้ว (บาท)</div></div></div>
+    </div>
+    <h6 class="fw-bold mb-3">ประวัติงานเช่า</h6>
+    ${machineJobs.length?`<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Job No.</th><th>ลูกค้า</th><th>โครงการ</th><th>เริ่มค่าเช่า</th><th>ปิดงาน</th><th>สถานะ</th><th>รายได้รวม</th></tr></thead><tbody>
+    ${machineJobs.map(j=>{
+      const jobBilling=billing.filter(b=>b.jobId===j.id);
+      const rev=jobBilling.reduce((s,b)=>s+(b.totalAmount||0),0);
+      return `<tr><td><a href="#" onclick="viewJobDetail('${j.id}');return false;">${j.jobNo}</a></td><td>${j.customerName}</td><td>${j.projectName}</td><td>${fmtDate(j.billingStartDate)}</td><td>${j.closedDate?fmtDate(j.closedDate):'-'}</td><td>${spBadge(j.status)}</td><td class="text-end">${fmtNum(rev)}</td></tr>`;
+    }).join('')}
+    </tbody></table></div>`:`<p class="text-muted">ไม่มีประวัติงานเช่า</p>`}
+  `;
+  new bootstrap.Modal(document.getElementById('modalMachineDetail')).show();
+}
+</script>
+<script>
+/* ============================================================
+   CUSTOMERS, PROJECTS, USERS
+   ============================================================ */
+let _editingCustomerId=null;
+
+function openCustomerModal(customerId){
+  if(!canEdit()){showToast('ไม่มีสิทธิ์แก้ไข','warning');return;}
+  _editingCustomerId=customerId||null;
+  document.getElementById('modalCustomerTitle').textContent=customerId?'แก้ไขลูกค้า':'เพิ่มลูกค้า';
+  ['cf_id','cf_name','cf_contact','cf_phone','cf_email','cf_address','cf_note'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  if(customerId){
+    const c=load('customers').find(x=>x.id===customerId);
+    if(c){
+      document.getElementById('cf_id').value=c.id;
+      document.getElementById('cf_name').value=c.name||'';
+      document.getElementById('cf_contact').value=c.contact||'';
+      document.getElementById('cf_phone').value=c.phone||'';
+      document.getElementById('cf_email').value=c.email||'';
+      document.getElementById('cf_address').value=c.address||'';
+      document.getElementById('cf_note').value=c.note||'';
+    }
+  }
+  new bootstrap.Modal(document.getElementById('modalCustomer')).show();
+}
+function saveCustomer(){
+  const name=document.getElementById('cf_name').value.trim();
+  if(!name){showToast('กรุณากรอกชื่อลูกค้า','warning');return;}
+  const customers=load('customers');
+  const existId=document.getElementById('cf_id').value;
+  const c={
+    id:existId||uid(),name,
+    contact:document.getElementById('cf_contact').value.trim(),
+    phone:document.getElementById('cf_phone').value.trim(),
+    email:document.getElementById('cf_email').value.trim(),
+    address:document.getElementById('cf_address').value.trim(),
+    note:document.getElementById('cf_note').value.trim(),
+    createdAt:existId?(customers.find(x=>x.id===existId)||{createdAt:nowISO()}).createdAt:nowISO()
+  };
+  if(existId){const i=customers.findIndex(x=>x.id===existId);if(i>=0)customers[i]=c;else customers.push(c);}
+  else customers.push(c);
+  save('customers',customers);
+  auditLog(existId?'แก้ไขลูกค้า':'เพิ่มลูกค้า',name);
+  bootstrap.Modal.getInstance(document.getElementById('modalCustomer')).hide();
+  showToast('บันทึกลูกค้าเรียบร้อย');
+  renderCustomers();
+}
+function deleteCustomer(id){
+  if(!isAdmin()){showToast('เฉพาะ Admin','warning');return;}
+  const c=load('customers').find(x=>x.id===id);
+  if(!c)return;
+  const hasJobs=load('jobs').some(j=>j.customerId===id);
+  if(hasJobs){showToast('ไม่สามารถลบได้ มีงานเช่าที่ผูกอยู่','danger');return;}
+  if(!confirm(`ลบลูกค้า "${c.name}" ?`))return;
+  const allCust=load('customers');
+  save('customers',allCust.filter(x=>x.id!==id));
+  const allProj=load('projects');
+  save('projects',allProj.filter(x=>x.customerId!==id));
+  auditLog('ลบลูกค้า',c.name);
+  showToast('ลบแล้ว');renderCustomers();
+}
+function renderCustomers(){
+  const customers=load('customers');
+  const projects=load('projects');
+  const tbody=document.getElementById('customersTableBody');
+  if(!tbody)return;
+  if(!customers.length){tbody.innerHTML='<tr><td colspan="4" class="text-center text-muted py-4">ยังไม่มีลูกค้า</td></tr>';return;}
+  const canE=canEdit();const isAdm=isAdmin();
+  tbody.innerHTML=customers.map(c=>{
+    const pCount=projects.filter(p=>p.customerId===c.id).length;
+    return `<tr>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.contact||'-'}</td><td>${c.phone||'-'}</td>
+      <td>
+        <button class="btn btn-sm btn-outline-info me-1" onclick="viewCustomerProjects('${c.id}')"><i class="bi bi-geo-alt"></i> ${pCount} โครงการ</button>
+        ${canE?`<button class="btn btn-sm btn-outline-secondary me-1" onclick="openCustomerModal('${c.id}')"><i class="bi bi-pencil"></i></button>`:''}
+        ${isAdm?`<button class="btn btn-sm btn-outline-danger" onclick="deleteCustomer('${c.id}')"><i class="bi bi-trash"></i></button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+function viewCustomerProjects(customerId){
+  const c=load('customers').find(x=>x.id===customerId);
+  _editingCustomerId=customerId;
+  document.getElementById('projectsCustomerName').textContent=c?c.name:'';
+  document.getElementById('projectsSection').style.display='';
+  renderProjects(customerId);
+  document.getElementById('projectsSection').scrollIntoView({behavior:'smooth'});
+}
+
+function openProjectModal(projectId){
+  if(!canEdit()){showToast('ไม่มีสิทธิ์','warning');return;}
+  document.getElementById('modalProjectTitle').textContent=projectId?'แก้ไขโครงการ':'เพิ่มโครงการ';
+  ['pf_id','pf_name','pf_location','pf_note'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('pf_customerId').value=_editingCustomerId||'';
+  if(projectId){
+    const p=load('projects').find(x=>x.id===projectId);
+    if(p){
+      document.getElementById('pf_id').value=p.id;
+      document.getElementById('pf_name').value=p.name||'';
+      document.getElementById('pf_location').value=p.location||'';
+      document.getElementById('pf_note').value=p.note||'';
+    }
+  }
+  new bootstrap.Modal(document.getElementById('modalProject')).show();
+}
+function saveProject(){
+  const name=document.getElementById('pf_name').value.trim();
+  const customerId=document.getElementById('pf_customerId').value;
+  if(!name||!customerId){showToast('กรุณากรอกชื่อโครงการ','warning');return;}
+  const projects=load('projects');
+  const existId=document.getElementById('pf_id').value;
+  const p={
+    id:existId||uid(),customerId,name,
+    location:document.getElementById('pf_location').value.trim(),
+    note:document.getElementById('pf_note').value.trim(),
+    createdAt:existId?(projects.find(x=>x.id===existId)||{createdAt:nowISO()}).createdAt:nowISO()
+  };
+  if(existId){const i=projects.findIndex(x=>x.id===existId);if(i>=0)projects[i]=p;else projects.push(p);}
+  else projects.push(p);
+  save('projects',projects);
+  auditLog(existId?'แก้ไขโครงการ':'เพิ่มโครงการ',name);
+  bootstrap.Modal.getInstance(document.getElementById('modalProject')).hide();
+  showToast('บันทึกโครงการแล้ว');
+  renderProjects(customerId);
+}
+function deleteProject(id){
+  if(!isAdmin()){showToast('เฉพาะ Admin','warning');return;}
+  const p=load('projects').find(x=>x.id===id);if(!p)return;
+  if(load('jobs').some(j=>j.projectId===id)){showToast('มีงานเช่าผูกอยู่','danger');return;}
+  if(!confirm(`ลบโครงการ "${p.name}"?`))return;
+  const allProjects=load('projects');
+  save('projects',allProjects.filter(x=>x.id!==id));
+  auditLog('ลบโครงการ',p.name);showToast('ลบแล้ว');renderProjects(p.customerId);
+}
+function renderProjects(customerId){
+  const projects=load('projects').filter(p=>p.customerId===customerId);
+  const tbody=document.getElementById('projectsTableBody');if(!tbody)return;
+  if(!projects.length){tbody.innerHTML='<tr><td colspan="4" class="text-center text-muted py-3">ยังไม่มีโครงการ</td></tr>';return;}
+  const canE=canEdit();const isAdm=isAdmin();
+  tbody.innerHTML=projects.map(p=>`<tr>
+    <td><strong>${p.name}</strong></td><td>${p.location||'-'}</td><td>${p.note||'-'}</td>
+    <td>
+      ${canE?`<button class="btn btn-sm btn-outline-secondary me-1" onclick="openProjectModal('${p.id}')"><i class="bi bi-pencil"></i></button>`:''}
+      ${isAdm?`<button class="btn btn-sm btn-outline-danger" onclick="deleteProject('${p.id}')"><i class="bi bi-trash"></i></button>`:''}
+    </td>
+  </tr>`).join('');
+}
+
+/* Users */
+function openUserModal(userId){
+  if(!isAdmin()){showToast('เฉพาะ Admin','warning');return;}
+  const isNew=!userId;
+  document.getElementById('modalUserTitle').textContent=isNew?'เพิ่มผู้ใช้':'แก้ไขผู้ใช้';
+  ['uf_id','uf_username','uf_displayName','uf_pin','uf_newPin'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('uf_role').value='view';
+  document.getElementById('uf_pinWrap').style.display=isNew?'':'none';
+  document.getElementById('uf_newPinWrap').style.display=isNew?'none':'';
+  if(!isNew){
+    const u=load('users').find(x=>x.id===userId);
+    if(u){
+      document.getElementById('uf_id').value=u.id;
+      document.getElementById('uf_username').value=u.username||'';
+      document.getElementById('uf_displayName').value=u.displayName||'';
+      document.getElementById('uf_role').value=u.role||'view';
+    }
+  }
+  new bootstrap.Modal(document.getElementById('modalUser')).show();
+}
+function saveUser(){
+  if(!isAdmin()){showToast('เฉพาะ Admin','warning');return;}
+  const username=document.getElementById('uf_username').value.trim();
+  const displayName=document.getElementById('uf_displayName').value.trim();
+  const role=document.getElementById('uf_role').value;
+  const existId=document.getElementById('uf_id').value;
+  if(!username||!displayName){showToast('กรุณากรอกข้อมูลที่จำเป็น','warning');return;}
+  const users=load('users');
+  // check username dup
+  if(users.some(u=>u.username===username&&u.id!==existId)){showToast('Username ซ้ำ','danger');return;}
+  let pin='';
+  if(!existId){
+    pin=document.getElementById('uf_pin').value.trim();
+    if(!/^\d{4}$/.test(pin)){showToast('PIN ต้องเป็นตัวเลข 4 หลัก','warning');return;}
+  }else{
+    const newPin=document.getElementById('uf_newPin').value.trim();
+    if(newPin){
+      if(!/^\d{4}$/.test(newPin)){showToast('PIN ต้องเป็นตัวเลข 4 หลัก','warning');return;}
+      pin=newPin;
+    }else{
+      pin=(users.find(u=>u.id===existId)||{pin:'0000'}).pin;
+    }
+  }
+  const u={id:existId||uid(),username,displayName,role,pin,createdAt:existId?(users.find(x=>x.id===existId)||{createdAt:nowISO()}).createdAt:nowISO()};
+  if(existId){const i=users.findIndex(x=>x.id===existId);if(i>=0)users[i]=u;else users.push(u);}
+  else users.push(u);
+  save('users',users);
+  auditLog(existId?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้',`${username} (${role})`);
+  bootstrap.Modal.getInstance(document.getElementById('modalUser')).hide();
+  showToast('บันทึกผู้ใช้แล้ว');renderUsers();
+}
+function deleteUser(userId){
+  if(!isAdmin())return;
+  const u=load('users').find(x=>x.id===userId);if(!u)return;
+  if(u.username==='admin'){showToast('ไม่สามารถลบ admin ได้','danger');return;}
+  if(!confirm(`ลบผู้ใช้ "${u.displayName}"?`))return;
+  const allUsers=load('users');save('users',allUsers.filter(x=>x.id!==userId));
+  auditLog('ลบผู้ใช้',u.username);showToast('ลบแล้ว');renderUsers();
+}
+function renderUsers(){
+  const users=load('users');
+  const tbody=document.getElementById('usersTableBody');if(!tbody)return;
+  tbody.innerHTML=users.map(u=>`<tr>
+    <td><code>${u.username}</code></td>
+    <td>${u.displayName}</td>
+    <td><span class="sp sp-${u.role==='admin'?'rented':u.role==='full'?'active':'closed'}">${ROLE_LABELS[u.role]||u.role}</span></td>
+    <td class="small">${fmtDate(u.createdAt)}</td>
+    <td>
+      <button class="btn btn-sm btn-outline-secondary me-1" onclick="openUserModal('${u.id}')"><i class="bi bi-pencil"></i></button>
+      ${u.username!=='admin'?`<button class="btn btn-sm btn-outline-danger" onclick="deleteUser('${u.id}')"><i class="bi bi-trash"></i></button>`:''}
+    </td>
+  </tr>`).join('');
+}
+function renderAuditLog(){
+  const logs=load('auditlog');
+  const tbody=document.getElementById('auditLogBody');if(!tbody)return;
+  tbody.innerHTML=logs.slice(0,200).map(l=>`<tr>
+    <td class="small text-muted">${fmtDT(l.at)}</td>
+    <td class="small"><code>${l.user}</code></td>
+    <td>${l.action}</td>
+    <td class="small">${l.detail||''}</td>
+  </tr>`).join('');
+}
+</script>
+<script>
+/* ============================================================
+   JOBS
+   ============================================================ */
+let _jobStep=1;
+const JOB_STEPS=4;
+
+function openJobModal(){
+  if(!canEdit()){showToast('ไม่มีสิทธิ์','warning');return;}
+  _jobStep=1;_jobDocPending=null;
+  document.getElementById('jf_machineId').value='';
+  document.getElementById('jf_customerId').innerHTML='<option value="">-- เลือกลูกค้า --</option>';
+  document.getElementById('jf_projectId').innerHTML='<option value="">-- เลือกโครงการ --</option>';
+  ['jf_projectName','jf_projectLocation','jf_billingStartDate','jf_installationDate','jf_inspectionDate','jf_monthlyRate','jf_otRate','jf_contractNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('jf_serviceType').value='machine_only';
+  document.getElementById('installDocPreview').innerHTML='';
+  // populate customers
+  const customers=load('customers');
+  const cSel=document.getElementById('jf_customerId');
+  cSel.innerHTML='<option value="">-- เลือกลูกค้า --</option>'+customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  renderJobMachineList();
+  updateJobStepUI();
+  new bootstrap.Modal(document.getElementById('modalJob')).show();
+}
+
+function renderJobMachineList(){
+  const typeFilter=(document.getElementById('jobFilterType')||{}).value||'';
+  const statusFilter=(document.getElementById('jobFilterStatus')||{}).value||'available';
+  const machines=load('machines');
+  let list=machines;
+  if(typeFilter)list=list.filter(m=>m.machineType===typeFilter);
+  if(statusFilter)list=list.filter(m=>m.availability===statusFilter);
+  const selectedId=document.getElementById('jf_machineId').value;
+  const el=document.getElementById('jobMachineList');if(!el)return;
+  if(!list.length){el.innerHTML='<div class="col-12 text-muted text-center py-4">ไม่พบเครื่องจักรที่ว่าง</div>';return;}
+  el.innerHTML=list.map(m=>{
+    const isSelected=m.id===selectedId;
+    const colorHex=COLORS_MAP[m.color]||'#888';
+    return `<div class="col-sm-6 col-md-4">
+      <div class="border rounded p-2 cursor-pointer ${isSelected?'border-primary bg-primary bg-opacity-10':''}" style="cursor:pointer;" onclick="selectJobMachine('${m.id}')">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="cdot" style="background:${colorHex};width:14px;height:14px;"></span>
+          <strong>${m.code}</strong>
+          ${spBadge(m.availability)}
+        </div>
+        <div class="small text-muted">${TYPE_SHORT[m.machineType]||''} | ${m.subType||''}</div>
+        <div class="small">${m.brand} ${m.model}</div>
+        ${m.machineType==='towercrane'?`<div class="small text-muted">ความสูง: ${m.operatingHeight||'-'} ม.</div>`:''}
+        ${isSelected?'<div class="text-primary small fw-bold mt-1"><i class="bi bi-check-circle-fill"></i> เลือกแล้ว</div>':''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectJobMachine(machineId){
+  document.getElementById('jf_machineId').value=machineId;
+  renderJobMachineList();
+  // auto-hide serviceType for hoist
+  const m=load('machines').find(x=>x.id===machineId);
+  if(m){
+    const stw=document.getElementById('jf_serviceTypeWrap');
+    const otw=document.getElementById('jf_otRateWrap');
+    if(m.machineType==='hoist'){
+      if(stw)stw.style.display='none';
+      if(otw)otw.style.display='none';
+      document.getElementById('jf_serviceType').value='machine_only';
+    }else{
+      if(stw)stw.style.display='';
+      if(otw)otw.style.display='';
+    }
+  }
+}
+
+function loadProjectOptions(){
+  const customerId=document.getElementById('jf_customerId').value;
+  const pSel=document.getElementById('jf_projectId');
+  const projects=load('projects').filter(p=>p.customerId===customerId);
+  pSel.innerHTML='<option value="">-- เลือกโครงการ --</option>'+projects.map(p=>`<option value="${p.id}" data-location="${p.location||''}">${p.name}</option>`).join('');
+}
+function onProjectChange(){
+  const sel=document.getElementById('jf_projectId');
+  const opt=sel.options[sel.selectedIndex];
+  if(opt&&opt.value){
+    document.getElementById('jf_projectName').value=opt.text;
+    document.getElementById('jf_projectLocation').value=opt.dataset.location||'';
+  }
+}
+
+function jobStepNav(dir){
+  const newStep=_jobStep+dir;
+  // validate current step before moving forward
+  if(dir>0){
+    if(_jobStep===1&&!document.getElementById('jf_machineId').value){showToast('กรุณาเลือกเครื่องจักร','warning');return;}
+    if(_jobStep===2){
+      if(!document.getElementById('jf_customerId').value){showToast('กรุณาเลือกลูกค้า','warning');return;}
+      if(!document.getElementById('jf_projectName').value.trim()){showToast('กรุณาระบุชื่อโครงการ','warning');return;}
+    }
+    if(_jobStep===3){
+      if(!document.getElementById('jf_billingStartDate').value){showToast('กรุณาระบุวันเริ่มค่าเช่า','warning');return;}
+      if(!document.getElementById('jf_monthlyRate').value){showToast('กรุณาระบุค่าเช่ารายเดือน','warning');return;}
+    }
+  }
+  if(newStep<1||newStep>JOB_STEPS)return;
+  _jobStep=newStep;
+  if(_jobStep===4)buildJobConfirmSummary();
+  updateJobStepUI();
+}
+
+function updateJobStepUI(){
+  for(let i=1;i<=JOB_STEPS;i++){
+    const el=document.getElementById('jobStep'+i);
+    if(el)el.style.display=i===_jobStep?'':'none';
+  }
+  const bar=document.getElementById('jobStepBar');
+  bar.innerHTML=['เลือกเครื่อง','ลูกค้า/โครงการ','วันที่/ค่าเช่า','ยืนยัน'].map((t,i)=>{
+    const n=i+1;
+    const cls=n<_jobStep?'done':n===_jobStep?'active':'';
+    return `<div class="step-i ${cls}">${n===_jobStep||n<_jobStep?`${n<_jobStep?'✓':''}`:''} ${t}</div>`;
+  }).join('');
+  document.getElementById('btnJobPrev').style.display=_jobStep>1?'':'none';
+  document.getElementById('btnJobNext').style.display=_jobStep<JOB_STEPS?'':'none';
+  document.getElementById('btnJobOpen').style.display=_jobStep===JOB_STEPS?'':'none';
+}
+
+function buildJobConfirmSummary(){
+  const machineId=document.getElementById('jf_machineId').value;
+  const m=load('machines').find(x=>x.id===machineId)||{};
+  const customerId=document.getElementById('jf_customerId').value;
+  const c=load('customers').find(x=>x.id===customerId)||{};
+  const el=document.getElementById('jobConfirmSummary');if(!el)return;
+  el.innerHTML=`<div class="row g-2 small">
+    <div class="col-md-6"><strong>เครื่องจักร:</strong> ${m.code||'-'} (${TYPE_SHORT[m.machineType]||''} - ${m.subType||''})</div>
+    <div class="col-md-6"><strong>ยี่ห้อ/รุ่น:</strong> ${m.brand||''} ${m.model||''}</div>
+    <div class="col-md-6"><strong>ลูกค้า:</strong> ${c.name||'-'}</div>
+    <div class="col-md-6"><strong>โครงการ:</strong> ${document.getElementById('jf_projectName').value}</div>
+    <div class="col-md-6"><strong>สถานที่:</strong> ${document.getElementById('jf_projectLocation').value||'-'}</div>
+    <div class="col-md-6"><strong>วันเริ่มค่าเช่า:</strong> ${fmtDate(document.getElementById('jf_billingStartDate').value)}</div>
+    <div class="col-md-6"><strong>บริการ:</strong> ${SERVICE_LABELS[document.getElementById('jf_serviceType').value]||'-'}</div>
+    <div class="col-md-6"><strong>ค่าเช่า/เดือน:</strong> ฿${fmtNum(document.getElementById('jf_monthlyRate').value)}</div>
+    <div class="col-md-6"><strong>OT/ชม.:</strong> ฿${fmtNum(document.getElementById('jf_otRate').value)||'-'}</div>
+  </div>`;
+}
+
+async function confirmOpenJob(){
+  const machineId=document.getElementById('jf_machineId').value;
+  const customerId=document.getElementById('jf_customerId').value;
+  const projectId=document.getElementById('jf_projectId').value;
+  const projectName=document.getElementById('jf_projectName').value.trim();
+  const billingStartDate=document.getElementById('jf_billingStartDate').value;
+  const monthlyRate=Number(document.getElementById('jf_monthlyRate').value);
+  if(!machineId||!customerId||!projectName||!billingStartDate||!monthlyRate){
+    showToast('ข้อมูลไม่ครบถ้วน','warning');return;
+  }
+  const customers=load('customers');const c=customers.find(x=>x.id===customerId)||{};
+  const machines=load('machines');const m=machines.find(x=>x.id===machineId);
+  if(!m){showToast('ไม่พบเครื่องจักร','danger');return;}
+  if(m.availability==='rented'){showToast('เครื่องจักรนี้กำลังเช่าอยู่แล้ว','danger');return;}
+
+  const job={
+    id:uid(),jobNo:generateJobNo(),status:'active',
+    customerId,customerName:c.name||'',
+    projectId:projectId||'',projectName,
+    projectLocation:document.getElementById('jf_projectLocation').value.trim(),
+    machineId,machineCode:m.code,machineType:m.machineType,subType:m.subType,
+    machineBrand:m.brand,machineModel:m.model,
+    mastSection:m.mastSection||'',operatingHeight:m.operatingHeight||'',
+    speed:m.speed||'',inverter:m.inverter||'',
+    serviceType:m.machineType==='hoist'?'machine_only':document.getElementById('jf_serviceType').value,
+    installationDate:document.getElementById('jf_installationDate').value||'',
+    inspectionDate:document.getElementById('jf_inspectionDate').value||'',
+    billingStartDate,monthlyRate,
+    otRate:Number(document.getElementById('jf_otRate').value)||0,
+    contractNote:document.getElementById('jf_contractNote').value.trim(),
+    openedAt:nowISO(),openedBy:(currentUser()||{}).username||'',
+    closedAt:null,closedBy:null,closedDate:null,
+    closedStorageLocation:null,closedStorageLocationText:'',closedNote:'',
+    installDocId:_jobDocPending?_jobDocPending.id:null
+  };
+  const jobs=load('jobs');
+  jobs.push(job);
+  save('jobs',jobs);
+  // update machine
+  const mi=machines.findIndex(x=>x.id===machineId);
+  if(mi>=0){machines[mi].availability='rented';machines[mi].activeJobId=job.id;}
+  save('machines',machines);
+  // generate first billing period
+  generateInitialBillingPeriod(job);
+  auditLog('เปิดงาน',`${job.jobNo} - ${m.code} - ${c.name}`);
+  bootstrap.Modal.getInstance(document.getElementById('modalJob')).hide();
+  showToast(`เปิดงาน ${job.jobNo} เรียบร้อย`);
+  renderJobs();renderDashboard();
+}
+
+function generateInitialBillingPeriod(job){
+  // Generate first FULL-month period automatically when job opens
+  const tempEnd=new Date(job.billingStartDate+'T00:00:00');
+  tempEnd.setMonth(tempEnd.getMonth()+1);
+  tempEnd.setDate(tempEnd.getDate()-1);
+  const tempEndStr=tempEnd.toISOString().split('T')[0];
+  const periods=generateBillingPeriods(job.billingStartDate,tempEndStr);
+  if(!periods.length)return;
+  const p=periods[0];
+  const rentalAmt=calcPeriodRental(job.monthlyRate,p.daysInPeriod,p.isFullMonth);
+  const billing=load('billing');
+  billing.push({
+    id:uid(),jobId:job.id,jobNo:job.jobNo,machineId:job.machineId,machineCode:job.machineCode,
+    customerName:job.customerName,projectName:job.projectName,serviceType:job.serviceType,
+    periodNumber:1,startDate:p.startDate,endDate:p.endDate,daysInPeriod:p.daysInPeriod,isFullMonth:p.isFullMonth,
+    monthlyRate:job.monthlyRate,otRate:job.otRate||0,periodRentalAmount:rentalAmt,
+    otEntries:[],otTotalAmount:0,
+    subtotal:rentalAmt,vat:Math.round(rentalAmt*0.07),totalAmount:rentalAmt+Math.round(rentalAmt*0.07),
+    status:'pending',invoiceNo:'',soNo:'',invoiceDate:'',isLocked:false,
+    confirmedAt:null,confirmedBy:null,note:'',installDocId:null,
+    createdAt:nowISO()
+  });
+  save('billing',billing);
+}
+
+function openCloseJobModal(jobId){
+  if(!canEdit()){showToast('ไม่มีสิทธิ์','warning');return;}
+  const job=load('jobs').find(j=>j.id===jobId);if(!job)return;
+  document.getElementById('closeJobId').value=jobId;
+  document.getElementById('closeJobInfo').innerHTML=`<strong>${job.jobNo}</strong> | ${job.machineCode} | ${job.customerName} | ${job.projectName}`;
+  document.getElementById('cj_closedDate').value=todayStr();
+  document.getElementById('cj_storageLocation').value='headquarters';
+  document.getElementById('cj_storageTextWrap').style.display='none';
+  document.getElementById('cj_storageLocationText').value='';
+  document.getElementById('cj_note').value='';
+  new bootstrap.Modal(document.getElementById('modalCloseJob')).show();
+}
+
+function confirmCloseJob(){
+  const jobId=document.getElementById('closeJobId').value;
+  const closedDate=document.getElementById('cj_closedDate').value;
+  const storLoc=document.getElementById('cj_storageLocation').value;
+  const storText=document.getElementById('cj_storageLocationText').value.trim();
+  const note=document.getElementById('cj_note').value.trim();
+  if(!closedDate){showToast('กรุณาระบุวันที่ปิดงาน','warning');return;}
+
+  const jobs=load('jobs');
+  const ji=jobs.findIndex(j=>j.id===jobId);if(ji<0)return;
+  const job=jobs[ji];
+
+  // create final partial billing period if needed
+  const billing=load('billing');
+  const existingPeriods=billing.filter(b=>b.jobId===jobId);
+  if(existingPeriods.length>0){
+    const lastPeriod=existingPeriods.reduce((max,p)=>p.periodNumber>max.periodNumber?p:max,existingPeriods[0]);
+    // generate periods from billingStartDate to closedDate
+    const allPeriods=generateBillingPeriods(job.billingStartDate,closedDate);
+    // add any missing periods
+    for(const ap of allPeriods){
+      const exists=existingPeriods.some(ep=>ep.periodNumber===ap.periodNumber);
+      if(!exists){
+        const rentalAmt=calcPeriodRental(job.monthlyRate,ap.daysInPeriod,ap.isFullMonth);
+        billing.push({
+          id:uid(),jobId:job.id,jobNo:job.jobNo,machineId:job.machineId,machineCode:job.machineCode,
+          customerName:job.customerName,projectName:job.projectName,serviceType:job.serviceType,
+          periodNumber:ap.periodNumber,startDate:ap.startDate,endDate:ap.endDate,
+          daysInPeriod:ap.daysInPeriod,isFullMonth:ap.isFullMonth,
+          monthlyRate:job.monthlyRate,otRate:job.otRate||0,periodRentalAmount:rentalAmt,
+          otEntries:[],otTotalAmount:0,
+          subtotal:rentalAmt,vat:Math.round(rentalAmt*0.07),totalAmount:rentalAmt+Math.round(rentalAmt*0.07),
+          status:'pending',invoiceNo:'',soNo:'',invoiceDate:'',isLocked:false,
+          confirmedAt:null,confirmedBy:null,note:'',installDocId:null,createdAt:nowISO()
+        });
+      }
+    }
+    save('billing',billing);
+  }
+
+  // update job
+  jobs[ji]={...job,status:'closed',closedAt:nowISO(),closedBy:(currentUser()||{}).username||'',
+    closedDate,closedStorageLocation:storLoc,
+    closedStorageLocationText:storLoc==='other'?storText:'',closedNote:note};
+  save('jobs',jobs);
+  // update machine
+  const machines=load('machines');
+  const mi=machines.findIndex(m=>m.id===job.machineId);
+  if(mi>=0){
+    machines[mi].availability='available';machines[mi].activeJobId=null;
+    machines[mi].storageLocation=storLoc;
+    machines[mi].storageLocationText=storLoc==='other'?storText:'';
+  }
+  save('machines',machines);
+  auditLog('ปิดงาน',`${job.jobNo} ปิดวันที่ ${closedDate}`);
+  bootstrap.Modal.getInstance(document.getElementById('modalCloseJob')).hide();
+  showToast(`ปิดงาน ${job.jobNo} แล้ว`);
+  renderJobs();renderDashboard();
+}
+
+function viewJobDetail(jobId){
+  const job=load('jobs').find(j=>j.id===jobId);if(!job)return;
+  const billing=load('billing').filter(b=>b.jobId===jobId);
+  const totalRev=billing.reduce((s,b)=>s+(b.totalAmount||0),0);
+  document.getElementById('modalJobDetailTitle').textContent=`Job: ${job.jobNo}`;
+  document.getElementById('jobDetailBody').innerHTML=`
+    <div class="row g-3 mb-3">
+      <div class="col-md-6"><table class="table table-sm small">
+        <tr><th>Job No.</th><td><strong>${job.jobNo}</strong></td></tr>
+        <tr><th>สถานะ</th><td>${spBadge(job.status)}</td></tr>
+        <tr><th>ลูกค้า</th><td>${job.customerName}</td></tr>
+        <tr><th>โครงการ</th><td>${job.projectName}</td></tr>
+        <tr><th>สถานที่</th><td>${job.projectLocation||'-'}</td></tr>
+      </table></div>
+      <div class="col-md-6"><table class="table table-sm small">
+        <tr><th>เครื่องจักร</th><td>${job.machineCode}</td></tr>
+        <tr><th>ชนิด</th><td>${TYPE_SHORT[job.machineType]||''} - ${job.subType||''}</td></tr>
+        <tr><th>บริการ</th><td>${SERVICE_LABELS[job.serviceType]||'-'}</td></tr>
+        <tr><th>เริ่มค่าเช่า</th><td>${fmtDate(job.billingStartDate)}</td></tr>
+        <tr><th>ค่าเช่า/เดือน</th><td>฿${fmtNum(job.monthlyRate)}</td></tr>
+        ${job.otRate?`<tr><th>OT/ชม.</th><td>฿${fmtNum(job.otRate)}</td></tr>`:''}
+        ${job.closedDate?`<tr><th>ปิดงาน</th><td>${fmtDate(job.closedDate)}</td></tr>`:''}
+      </table></div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4"><div class="scard text-center"><div class="fw-bold fs-5">${billing.length}</div><div class="small text-muted">งวดทั้งหมด</div></div></div>
+      <div class="col-md-4"><div class="scard text-center"><div class="fw-bold fs-5 text-primary">฿${fmtNum(totalRev)}</div><div class="small text-muted">รายได้รวม (มีVAT)</div></div></div>
+      <div class="col-md-4"><div class="scard text-center"><div class="fw-bold fs-5 text-success">฿${fmtNum(billing.filter(b=>b.status==='paid').reduce((s,b)=>s+(b.totalAmount||0),0))}</div><div class="small text-muted">ชำระแล้ว</div></div></div>
+    </div>
+    ${job.contractNote?`<div class="alert alert-info small"><strong>หมายเหตุสัญญา:</strong> ${job.contractNote}</div>`:''}
+  `;
+  new bootstrap.Modal(document.getElementById('modalJobDetail')).show();
+}
+
+function renderJobs(){
+  const search=(document.getElementById('filterJobSearch')||{}).value?.toLowerCase()||'';
+  const status=(document.getElementById('filterJobStatus')||{}).value||'';
+  const type=(document.getElementById('filterJobType')||{}).value||'';
+  let jobs=load('jobs');
+  if(search)jobs=jobs.filter(j=>(j.jobNo+j.customerName+j.projectName).toLowerCase().includes(search));
+  if(status)jobs=jobs.filter(j=>j.status===status);
+  if(type)jobs=jobs.filter(j=>j.machineType===type);
+  // sort by jobNo desc
+  jobs.sort((a,b)=>(b.jobNo||'').localeCompare(a.jobNo||''));
+  const tbody=document.getElementById('jobsTableBody');if(!tbody)return;
+  if(!jobs.length){tbody.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">ไม่พบข้อมูล</td></tr>';return;}
+  const canE=canEdit();
+  tbody.innerHTML=jobs.map(j=>`<tr>
+    <td><a href="#" onclick="viewJobDetail('${j.id}');return false;" class="fw-bold">${j.jobNo}</a></td>
+    <td>${j.customerName}</td>
+    <td>${j.projectName}<br><small class="text-muted">${j.projectLocation||''}</small></td>
+    <td><strong>${j.machineCode}</strong><br><small class="text-muted">${TYPE_SHORT[j.machineType]||''}</small></td>
+    <td class="small">${SERVICE_LABELS[j.serviceType]||'-'}</td>
+    <td class="small">${fmtDate(j.billingStartDate)}</td>
+    <td class="text-end">฿${fmtNum(j.monthlyRate)}</td>
+    <td>${spBadge(j.status)}</td>
+    <td>
+      <button class="btn btn-sm btn-outline-primary me-1" onclick="navigateToBilling('${j.id}')"><i class="bi bi-receipt"></i></button>
+      ${canE&&j.status==='active'?`<button class="btn btn-sm btn-outline-danger" onclick="openCloseJobModal('${j.id}')"><i class="bi bi-x-circle"></i> ปิดงาน</button>`:''}
+    </td>
+  </tr>`).join('');
+  const btn=document.getElementById('btnOpenJob');
+  if(btn)btn.style.display=canEdit()?'':'none';
+}
+
+function navigateToBilling(jobId){
+  navigate('billing');
+  setTimeout(()=>{
+    const sel=document.getElementById('filterBillingJob');
+    if(sel){sel.value=jobId;renderBillingTable();}
+  },100);
+}
+</script>
+<script>
+/* ============================================================
+   BILLING, OT, INVOICE
+   ============================================================ */
+let _currentBillingId=null;
+let _otEntries=[];
+
+function renderBillingPage(){
+  // populate job select
+  const sel=document.getElementById('filterBillingJob');if(!sel)return;
+  const jobs=load('jobs');
+  const saved=sel.value;
+  sel.innerHTML='<option value="">-- เลือก Job --</option>'+
+    jobs.map(j=>`<option value="${j.id}">${j.jobNo} | ${j.machineCode} | ${j.customerName}</option>`).join('');
+  if(saved)sel.value=saved;
+  renderBillingTable();
+}
+
+function renderBillingTable(){
+  const jobId=(document.getElementById('filterBillingJob')||{}).value||'';
+  const infoEl=document.getElementById('billingJobInfo');
+  const tbody=document.getElementById('billingTableBody');
+  if(!tbody)return;
+
+  if(!jobId){
+    if(infoEl)infoEl.style.display='none';
+    tbody.innerHTML='<tr><td colspan="11" class="text-center text-muted py-4">กรุณาเลือก Job เพื่อดูงวดค่าเช่า</td></tr>';
+    return;
+  }
+
+  const jobs=load('jobs');
+  const job=jobs.find(j=>j.id===jobId);
+  if(!job){tbody.innerHTML='<tr><td colspan="11" class="text-center text-muted py-4">ไม่พบ Job</td></tr>';return;}
+
+  // Show job info
+  if(infoEl){
+    infoEl.style.display='';
+    infoEl.innerHTML=`<div class="row g-2 small">
+      <div class="col-md-3"><strong>Job:</strong> ${job.jobNo} ${spBadge(job.status)}</div>
+      <div class="col-md-3"><strong>เครื่องจักร:</strong> ${job.machineCode}</div>
+      <div class="col-md-3"><strong>ลูกค้า:</strong> ${job.customerName}</div>
+      <div class="col-md-3"><strong>โครงการ:</strong> ${job.projectName}</div>
+      <div class="col-md-3"><strong>ค่าเช่า/เดือน:</strong> ฿${fmtNum(job.monthlyRate)}</div>
+      <div class="col-md-3"><strong>เริ่มค่าเช่า:</strong> ${fmtDate(job.billingStartDate)}</div>
+      ${job.status==='active'?`<div class="col-md-6"><button class="btn btn-sm btn-outline-success" onclick="addNextBillingPeriod('${job.id}')"><i class="bi bi-plus-circle"></i> เพิ่มงวดถัดไป</button></div>`:''}
+    </div>`;
+  }
+
+  let periods=load('billing').filter(b=>b.jobId===jobId);
+  periods.sort((a,b)=>a.periodNumber-b.periodNumber);
+
+  if(!periods.length){tbody.innerHTML='<tr><td colspan="11" class="text-center text-muted py-4">ยังไม่มีงวดค่าเช่า</td></tr>';return;}
+
+  const canE=canEdit();
+  tbody.innerHTML=periods.map(p=>`<tr>
+    <td class="text-center"><strong>${p.periodNumber}</strong>${!p.isFullMonth?'<br><span class="badge bg-warning text-dark" style="font-size:.65rem;">บางส่วน</span>':''}</td>
+    <td class="small">${fmtDate(p.startDate)}<br>ถึง ${fmtDate(p.endDate)}</td>
+    <td class="text-center">${p.daysInPeriod}</td>
+    <td class="text-end">฿${fmtNum(p.periodRentalAmount)}</td>
+    <td class="text-end">${p.otTotalAmount>0?`฿${fmtNum(p.otTotalAmount)}`:'<span class="text-muted small">-</span>'}</td>
+    <td class="text-end">฿${fmtNum(p.subtotal)}</td>
+    <td class="text-end">฿${fmtNum(p.vat)}</td>
+    <td class="text-end fw-bold">฿${fmtNum(p.totalAmount)}</td>
+    <td>${spBadge(p.status)}${p.isLocked?'<br><span class="badge bg-dark" style="font-size:.65rem;"><i class="bi bi-lock-fill"></i></span>':''}</td>
+    <td class="small">${p.invoiceNo||'<span class="text-muted">-</span>'}</td>
+    <td>${canE?`<button class="btn btn-sm btn-outline-primary" onclick="openBillingModal('${p.id}')"><i class="bi bi-pencil-square"></i></button>`:'<button class="btn btn-sm btn-outline-secondary" onclick="openBillingModal(\''+p.id+'\')"><i class="bi bi-eye"></i></button>'}</td>
+  </tr>`).join('');
+}
+
+function addNextBillingPeriod(jobId){
+  if(!canEdit()){showToast('ไม่มีสิทธิ์','warning');return;}
+  const job=load('jobs').find(j=>j.id===jobId);if(!job||job.status!=='active')return;
+  const billing=load('billing');
+  const existing=billing.filter(b=>b.jobId===jobId);
+  if(!existing.length){showToast('ไม่พบงวดเริ่มต้น','warning');return;}
+  const lastPeriod=existing.reduce((max,p)=>p.periodNumber>max.periodNumber?p:max,existing[0]);
+  // next period starts day after lastPeriod ends
+  const nextStart=new Date(lastPeriod.endDate+'T00:00:00');
+  nextStart.setDate(nextStart.getDate()+1);
+  const nextEnd=new Date(nextStart);
+  nextEnd.setMonth(nextEnd.getMonth()+1);
+  nextEnd.setDate(nextEnd.getDate()-1);
+  const nextStartStr=nextStart.toISOString().split('T')[0];
+  const nextEndStr=nextEnd.toISOString().split('T')[0];
+  const daysInPeriod=Math.round((nextEnd-nextStart)/86400000)+1;
+  const rentalAmt=calcPeriodRental(job.monthlyRate,daysInPeriod,true);
+  billing.push({
+    id:uid(),jobId:job.id,jobNo:job.jobNo,machineId:job.machineId,machineCode:job.machineCode,
+    customerName:job.customerName,projectName:job.projectName,serviceType:job.serviceType,
+    periodNumber:lastPeriod.periodNumber+1,startDate:nextStartStr,endDate:nextEndStr,
+    daysInPeriod,isFullMonth:true,monthlyRate:job.monthlyRate,otRate:job.otRate||0,
+    periodRentalAmount:rentalAmt,otEntries:[],otTotalAmount:0,
+    subtotal:rentalAmt,vat:Math.round(rentalAmt*0.07),totalAmount:rentalAmt+Math.round(rentalAmt*0.07),
+    status:'pending',invoiceNo:'',soNo:'',invoiceDate:'',isLocked:false,
+    confirmedAt:null,confirmedBy:null,note:'',installDocId:null,createdAt:nowISO()
+  });
+  save('billing',billing);
+  auditLog('เพิ่มงวดค่าเช่า',`${job.jobNo} งวด ${lastPeriod.periodNumber+1}`);
+  showToast(`เพิ่มงวดที่ ${lastPeriod.periodNumber+1} แล้ว`);
+  renderBillingTable();
+}
+
+function openBillingModal(periodId){
+  const billing=load('billing');
+  const p=billing.find(x=>x.id===periodId);if(!p)return;
+  _currentBillingId=periodId;
+  _otEntries=JSON.parse(JSON.stringify(p.otEntries||[]));
+  _periodDocPending=null;
+
+  document.getElementById('modalBillingTitle').textContent=`งวดที่ ${p.periodNumber} | ${p.machineCode} | ${p.jobNo}`;
+  document.getElementById('bf_id').value=p.id;
+
+  // period info
+  const job=load('jobs').find(j=>j.id===p.jobId)||{};
+  document.getElementById('billingPeriodInfo').innerHTML=`
+    <div class="col-md-3"><span class="text-muted small">ช่วงเวลา</span><br><strong>${fmtDate(p.startDate)} - ${fmtDate(p.endDate)}</strong></div>
+    <div class="col-md-2"><span class="text-muted small">จำนวนวัน</span><br><strong>${p.daysInPeriod} วัน</strong>${!p.isFullMonth?'<br><span class="badge bg-warning text-dark" style="font-size:.65rem;">บางส่วน</span>':''}</div>
+    <div class="col-md-2"><span class="text-muted small">ค่าเช่า/เดือน</span><br><strong>฿${fmtNum(p.monthlyRate)}</strong></div>
+    <div class="col-md-2"><span class="text-muted small">บริการ</span><br>${SERVICE_LABELS[p.serviceType]||'-'}</div>
+    <div class="col-md-3"><span class="text-muted small">ลูกค้า</span><br>${p.customerName}<br><span class="text-muted small">${p.projectName}</span></div>
+  `;
+
+  const locked=p.isLocked;
+  document.getElementById('billingLockedAlert').style.display=locked?'':'none';
+  document.getElementById('btnAddOT').style.display=locked?'none':'';
+  document.getElementById('btnSaveBilling').style.display=locked?'none':'';
+
+  // OT entries
+  renderOTEntries(locked);
+
+  // totals
+  updateBillingTotals(p.periodRentalAmount);
+
+  // invoice fields
+  document.getElementById('bf_invoiceNo').value=p.invoiceNo||'';
+  document.getElementById('bf_soNo').value=p.soNo||'';
+  document.getElementById('bf_invoiceDate').value=p.invoiceDate||'';
+  document.getElementById('bf_status').value=p.status||'pending';
+  document.getElementById('bf_note').value=p.note||'';
+  if(locked){
+    ['bf_invoiceNo','bf_soNo','bf_invoiceDate','bf_status'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=true;});
+    document.getElementById('bf_note').disabled=false;
+  }else{
+    ['bf_invoiceNo','bf_soNo','bf_invoiceDate','bf_status','bf_note'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=false;});
+  }
+  document.getElementById('btnPreviewInvoice').style.display='';
+
+  // install doc
+  document.getElementById('periodInstallDocPreview').innerHTML='';
+  if(p.installDocId)renderDocPreview('periodInstallDocPreview',p.installDocId,'ใบงานติดตั้ง');
+
+  new bootstrap.Modal(document.getElementById('modalBilling')).show();
+}
+
+function renderOTEntries(locked){
+  const el=document.getElementById('otEntriesList');if(!el)return;
+  if(!_otEntries.length){
+    el.innerHTML=`<div class="text-muted small py-2">${locked?'ไม่มีรายการ OT':'ยังไม่มีรายการ OT คลิก "เพิ่ม OT" เพื่อเพิ่ม'}</div>`;
+    return;
+  }
+  el.innerHTML=_otEntries.map((e,i)=>`<div class="ot-row">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">ประเภท OT</label>
+        ${locked?`<div class="small">${e.type==='hourly'?'คิดชั่วโมง':'เหมาจ่าย'}</div>`:`<select class="form-select form-select-sm" onchange="otTypeChange(${i},this.value)"><option value="hourly" ${e.type==='hourly'?'selected':''}>คิดชั่วโมง</option><option value="flat" ${e.type==='flat'?'selected':''}>เหมาจ่าย</option></select>`}
+      </div>
+      ${e.type==='hourly'?`
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">ชั่วโมง</label>
+        ${locked?`<div class="small">${e.hours||0}</div>`:`<input type="number" class="form-control form-control-sm" value="${e.hours||''}" placeholder="จำนวนชั่วโมง" onchange="otHoursChange(${i},this.value)">`}
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">อัตรา/ชม.</label>
+        ${locked?`<div class="small">฿${fmtNum(e.ratePerHour||0)}</div>`:`<input type="number" class="form-control form-control-sm" value="${e.ratePerHour||''}" placeholder="บาท/ชม." onchange="otRateChange(${i},this.value)">`}
+      </div>`:`
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">จำนวนเงิน (บาท)</label>
+        ${locked?`<div class="small fw-bold">฿${fmtNum(e.amount||0)}</div>`:`<input type="number" class="form-control form-control-sm" value="${e.amount||''}" placeholder="จำนวนเงิน" onchange="otFlatChange(${i},this.value)">`}
+      </div>`}
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">ยอด OT</label>
+        <div class="small fw-bold text-primary">฿${fmtNum(e.amount||0)}</div>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">หมายเหตุ</label>
+        ${locked?`<div class="small">${e.note||'-'}</div>`:`<input type="text" class="form-control form-control-sm" value="${e.note||''}" placeholder="หมายเหตุ" onchange="_otEntries[${i}].note=this.value">`}
+      </div>
+      ${!locked?`<div class="col-md-1 d-flex align-items-end"><button class="btn btn-sm btn-outline-danger" onclick="removeOTEntry(${i})"><i class="bi bi-trash"></i></button></div>`:''}
+    </div>
+  </div>`).join('');
+}
+
+function addOTEntry(){
+  const p=load('billing').find(x=>x.id===_currentBillingId);
+  _otEntries.push({type:'hourly',hours:0,ratePerHour:p?p.otRate:0,amount:0,note:''});
+  renderOTEntries(false);
+  updateBillingTotals((p||{}).periodRentalAmount||0);
+}
+function removeOTEntry(i){_otEntries.splice(i,1);const p=load('billing').find(x=>x.id===_currentBillingId);renderOTEntries(false);updateBillingTotals((p||{}).periodRentalAmount||0);}
+function otTypeChange(i,val){
+  _otEntries[i].type=val;
+  if(val==='flat'){_otEntries[i].hours=null;_otEntries[i].ratePerHour=null;}
+  const p=load('billing').find(x=>x.id===_currentBillingId);
+  renderOTEntries(false);updateBillingTotals((p||{}).periodRentalAmount||0);
+}
+function otHoursChange(i,val){
+  _otEntries[i].hours=Number(val)||0;
+  _otEntries[i].amount=(_otEntries[i].hours)*(_otEntries[i].ratePerHour||0);
+  const p=load('billing').find(x=>x.id===_currentBillingId);
+  renderOTEntries(false);updateBillingTotals((p||{}).periodRentalAmount||0);
+}
+function otRateChange(i,val){
+  _otEntries[i].ratePerHour=Number(val)||0;
+  _otEntries[i].amount=(_otEntries[i].hours||0)*_otEntries[i].ratePerHour;
+  const p=load('billing').find(x=>x.id===_currentBillingId);
+  renderOTEntries(false);updateBillingTotals((p||{}).periodRentalAmount||0);
+}
+function otFlatChange(i,val){
+  _otEntries[i].amount=Number(val)||0;
+  const p=load('billing').find(x=>x.id===_currentBillingId);
+  renderOTEntries(false);updateBillingTotals((p||{}).periodRentalAmount||0);
+}
+
+function updateBillingTotals(rentalAmt){
+  const otAmt=calcOTTotal(_otEntries);
+  const {subtotal,vat,total}=calcTotals(rentalAmt,otAmt);
+  document.getElementById('bf_rentalAmt').textContent='฿'+fmtNum(rentalAmt);
+  document.getElementById('bf_otAmt').textContent='฿'+fmtNum(otAmt);
+  document.getElementById('bf_subtotal').textContent='฿'+fmtNum(subtotal);
+  document.getElementById('bf_vat').textContent='฿'+fmtNum(vat);
+  document.getElementById('bf_total').textContent='฿'+fmtNum(total);
+}
+
+function saveBillingPeriod(){
+  if(!canEdit()){showToast('ไม่มีสิทธิ์','warning');return;}
+  const billing=load('billing');
+  const idx=billing.findIndex(x=>x.id===_currentBillingId);
+  if(idx<0){showToast('ไม่พบข้อมูล','danger');return;}
+  const p=billing[idx];
+  if(p.isLocked){
+    // only save note
+    p.note=document.getElementById('bf_note').value.trim();
+    billing[idx]=p;save('billing',billing);
+    showToast('บันทึกหมายเหตุแล้ว');
+    bootstrap.Modal.getInstance(document.getElementById('modalBilling')).hide();
+    renderBillingTable();return;
+  }
+  const otAmt=calcOTTotal(_otEntries);
+  const {subtotal,vat,total}=calcTotals(p.periodRentalAmount,otAmt);
+  if(_periodDocPending)p.installDocId=_periodDocPending.id;
+  billing[idx]={
+    ...p,
+    otEntries:_otEntries,otTotalAmount:otAmt,subtotal,vat,totalAmount:total,
+    invoiceNo:document.getElementById('bf_invoiceNo').value.trim(),
+    soNo:document.getElementById('bf_soNo').value.trim(),
+    invoiceDate:document.getElementById('bf_invoiceDate').value,
+    status:document.getElementById('bf_status').value,
+    note:document.getElementById('bf_note').value.trim(),
+    updatedAt:nowISO()
+  };
+  save('billing',billing);
+  auditLog('แก้ไขงวดค่าเช่า',`${p.jobNo} งวด ${p.periodNumber}`);
+  bootstrap.Modal.getInstance(document.getElementById('modalBilling')).hide();
+  showToast('บันทึกงวดค่าเช่าแล้ว');
+  renderBillingTable();checkAlerts();
+}
+
+/* Invoice Simulation */
+function openInvoiceModal(){
+  const billing=load('billing');
+  const p=billing.find(x=>x.id===_currentBillingId);if(!p)return;
+  const otAmt=calcOTTotal(_otEntries);
+  const {subtotal,vat,total}=calcTotals(p.periodRentalAmount,otAmt);
+  const job=load('jobs').find(j=>j.id===p.jobId)||{};
+
+  const html=`<div class="invoice-box">
+    <div class="row mb-3 pb-3 border-bottom">
+      <div class="col-8">
+        <div class="fw-bold fs-5 mb-1">ใบจำลองใบแจ้งหนี้</div>
+        <div class="small text-muted">ระบบจัดการเครื่องจักรให้เช่า</div>
+      </div>
+      <div class="col-4 text-end">
+        <div class="small text-muted">Job No.</div>
+        <div class="fw-bold">${p.jobNo}</div>
+        <div class="small text-muted mt-1">งวดที่ ${p.periodNumber}</div>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <div class="small text-muted mb-1">ลูกค้า</div>
+        <div class="fw-bold">${p.customerName}</div>
+        <div class="small">${p.projectName}</div>
+      </div>
+      <div class="col-md-6">
+        <div class="row g-1 small">
+          <div class="col-6 text-muted">ช่วงเวลา</div>
+          <div class="col-6">${fmtDate(p.startDate)} — ${fmtDate(p.endDate)}</div>
+          <div class="col-6 text-muted">จำนวนวัน</div>
+          <div class="col-6">${p.daysInPeriod} วัน${!p.isFullMonth?' (บางส่วน)':''}</div>
+          <div class="col-6 text-muted">เครื่องจักร</div>
+          <div class="col-6">${p.machineCode}</div>
+          <div class="col-6 text-muted">บริการ</div>
+          <div class="col-6">${SERVICE_LABELS[p.serviceType]||'-'}</div>
+        </div>
+      </div>
+    </div>
+    <table class="table table-sm mb-3">
+      <thead class="table-light"><tr><th>รายการ</th><th class="text-end">จำนวนเงิน (บาท)</th></tr></thead>
+      <tbody>
+        <tr><td>ค่าเช่าเครื่องจักร ${p.daysInPeriod} วัน${!p.isFullMonth?` (${p.daysInPeriod}/30 × ฿${fmtNum(p.monthlyRate)})`:''}</td><td class="text-end">฿${fmtNum(p.periodRentalAmount)}</td></tr>
+        ${_otEntries.map(e=>`<tr><td>OT ${e.type==='hourly'?`${e.hours} ชม. × ฿${fmtNum(e.ratePerHour)}/ชม.`:'เหมาจ่าย'}${e.note?` (${e.note})`:''}</td><td class="text-end">฿${fmtNum(e.amount)}</td></tr>`).join('')}
+      </tbody>
+      <tfoot>
+        <tr class="table-light"><th>รวมก่อน VAT</th><th class="text-end">฿${fmtNum(subtotal)}</th></tr>
+        <tr><th>VAT 7%</th><th class="text-end">฿${fmtNum(vat)}</th></tr>
+        <tr class="table-primary"><th class="fs-6">รวมทั้งสิ้น</th><th class="text-end fs-6 fw-bold">฿${fmtNum(total)}</th></tr>
+      </tfoot>
+    </table>
+    <div class="text-muted small">* จำลองเพื่อเปรียบเทียบกับใบแจ้งหนี้จริง กรุณายืนยันก่อนล็อคยอด</div>
+    ${p.isLocked?`<div class="alert alert-success mt-2 small"><i class="bi bi-check-circle-fill"></i> ยืนยันแล้ว โดย ${p.confirmedBy||'-'} เมื่อ ${fmtDT(p.confirmedAt)}</div>`:''}
+  </div>`;
+  document.getElementById('invoicePreviewContent').innerHTML=html;
+  document.getElementById('btnConfirmInvoice').style.display=p.isLocked?'none':'';
+  new bootstrap.Modal(document.getElementById('modalInvoice')).show();
+}
+
+function confirmInvoice(){
+  if(!canEdit()){showToast('ไม่มีสิทธิ์','warning');return;}
+  if(!confirm('ยืนยันล็อคยอดใบแจ้งหนี้นี้? จะไม่สามารถแก้ไขยอดเงินได้อีก'))return;
+  const billing=load('billing');
+  const idx=billing.findIndex(x=>x.id===_currentBillingId);if(idx<0)return;
+  const p=billing[idx];
+  const otAmt=calcOTTotal(_otEntries);
+  const{subtotal,vat,total}=calcTotals(p.periodRentalAmount,otAmt);
+  billing[idx]={
+    ...p,
+    otEntries:_otEntries,otTotalAmount:otAmt,subtotal,vat,totalAmount:total,
+    isLocked:true,confirmedAt:nowISO(),confirmedBy:(currentUser()||{}).username||'',
+    status:p.status==='pending'?'invoiced':p.status,
+    invoiceNo:document.getElementById('bf_invoiceNo').value.trim(),
+    soNo:document.getElementById('bf_soNo').value.trim(),
+    invoiceDate:document.getElementById('bf_invoiceDate').value,
+    note:document.getElementById('bf_note').value.trim()
+  };
+  save('billing',billing);
+  auditLog('ยืนยันใบแจ้งหนี้',`${p.jobNo} งวด ${p.periodNumber} ฿${fmtNum(total)}`);
+  bootstrap.Modal.getInstance(document.getElementById('modalInvoice')).hide();
+  bootstrap.Modal.getInstance(document.getElementById('modalBilling'))?.hide();
+  showToast('ยืนยันและล็อคยอดแล้ว');
+  renderBillingTable();checkAlerts();
+}
+</script>
+<script>
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard(){
+  const machines=load('machines');
+  const jobs=load('jobs');
+  const billing=load('billing');
+  const today=new Date();
+  const ty=today.getFullYear()+543;
+  const thisMonth=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+
+  const stats=[
+    {num:machines.filter(m=>m.availability==='rented').length,label:'เช่าอยู่',color:'#dc3545',icon:'bi-truck'},
+    {num:machines.filter(m=>m.availability==='available').length,label:'ว่าง',color:'#198754',icon:'bi-check-circle'},
+    {num:jobs.filter(j=>j.status==='active').length,label:'Jobs active',color:'#0d6efd',icon:'bi-briefcase'},
+    {num:billing.filter(b=>b.status==='pending'&&b.isFullMonth).length,label:'งวดรอออกบิล',color:'#f59e0b',icon:'bi-receipt'},
+  ];
+  document.getElementById('dashStats').innerHTML=stats.map(s=>`<div class="col-sm-6 col-md-3">
+    <div class="card-stat d-flex align-items-center gap-3">
+      <div class="icon-wrap" style="background:${s.color}22;color:${s.color};"><i class="bi ${s.icon}"></i></div>
+      <div><div class="num" style="color:${s.color};">${s.num}</div><div class="lbl">${s.label}</div></div>
+    </div>
+  </div>`).join('');
+
+  // Thai date
+  document.getElementById('dashDate').textContent=today.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  // Alerts
+  const alerts=getOverdueAlerts();
+  const alertEl=document.getElementById('dashAlerts');
+  if(!alerts.length){alertEl.innerHTML='<div class="text-muted small text-center py-3"><i class="bi bi-check-circle text-success"></i> ไม่มีรายการค้าง</div>';}
+  else{alertEl.innerHTML=alerts.slice(0,10).map(a=>`<div class="d-flex align-items-center gap-2 py-2 border-bottom">
+    <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+    <div class="small flex-grow-1">
+      <strong>${a.machineCode}</strong> | ${a.jobNo}<br>
+      <span class="text-muted">${a.customerName} | งวด ${a.periodNumber} (${fmtDate(a.endDate)})</span>
+    </div>
+    <button class="btn btn-sm btn-warning" onclick="navigateToBilling('${a.jobId}')">ดูบิล</button>
+  </div>`).join('');}
+
+  // Recent activity
+  const logs=load('auditlog').slice(0,8);
+  const actEl=document.getElementById('dashActivity');
+  if(!logs.length){actEl.innerHTML='<div class="text-muted small text-center py-3">ยังไม่มีกิจกรรม</div>';}
+  else{actEl.innerHTML=logs.map(l=>`<div class="tl-item py-1">
+    <div class="small fw-semibold">${l.action}</div>
+    <div class="text-muted" style="font-size:.75rem;">${l.detail||''} — ${l.user} — ${fmtDT(l.at)}</div>
+  </div>`).join('');}
+}
+
+function checkAlerts(){
+  const alerts=getOverdueAlerts();
+  const bar=document.getElementById('alertBar');
+  if(!alerts.length){bar.style.display='none';return;}
+  bar.style.display='';
+  document.getElementById('alertBarText').textContent=`มี ${alerts.length} รายการที่ครบรอบเกิน 2 วันแล้ว ยังไม่ได้ออกใบแจ้งหนี้`;
+}
+
+/* ============================================================
+   REPORTS
+   ============================================================ */
+function renderForecast(){
+  const monthVal=document.getElementById('forecastMonth')?.value;
+  if(!monthVal)return;
+  const [yr,mo]=monthVal.split('-').map(Number);
+  const monthStart=new Date(yr,mo-1,1);
+  const monthEnd=new Date(yr,mo,0);
+  const billing=load('billing');
+  const jobs=load('jobs');
+
+  // find billing periods that overlap with this month
+  const periods=billing.filter(p=>{
+    const ps=new Date(p.startDate+'T00:00:00');
+    const pe=new Date(p.endDate+'T00:00:00');
+    return ps<=monthEnd&&pe>=monthStart;
+  });
+
+  const tbody=document.getElementById('forecastBody');
+  const tfoot=document.getElementById('forecastFoot');
+  if(!tbody)return;
+
+  if(!periods.length){
+    tbody.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">ไม่มีงวดค่าเช่าในเดือนนี้</td></tr>';
+    tfoot.innerHTML='';return;
+  }
+
+  let totalRental=0,totalOT=0,totalGrand=0,totalPending=0;
+  tbody.innerHTML=periods.map(p=>{
+    const otDisplay=p.isLocked||p.otTotalAmount>0?`฿${fmtNum(p.otTotalAmount)}`:`<span class="badge bg-secondary">รอกรอก</span>`;
+    const subtotalDisplay=p.isLocked||p.otTotalAmount>0?`฿${fmtNum(p.subtotal)}`:p.periodRentalAmount?`฿${fmtNum(p.periodRentalAmount)}+OT`:`-`;
+    totalRental+=p.periodRentalAmount||0;
+    if(p.otTotalAmount>0)totalOT+=p.otTotalAmount;
+    if(p.isLocked||p.status!=='pending')totalGrand+=p.totalAmount||0;
+    else totalPending+=p.periodRentalAmount||0;
+    return `<tr>
+      <td><a href="#" onclick="navigateToBilling('${p.jobId}');return false;">${p.jobNo}</a></td>
+      <td><strong>${p.machineCode}</strong></td>
+      <td>${p.customerName}<br><small class="text-muted">${p.projectName}</small></td>
+      <td class="text-center">${p.periodNumber}</td>
+      <td class="small">${fmtDate(p.startDate)}<br>${fmtDate(p.endDate)}</td>
+      <td class="text-end">฿${fmtNum(p.periodRentalAmount)}</td>
+      <td class="text-end">${otDisplay}</td>
+      <td class="text-end fw-semibold">${subtotalDisplay}</td>
+      <td>${spBadge(p.status)}${p.isLocked?'<br><span class="badge bg-dark" style="font-size:.65rem;">ล็อค</span>':''}</td>
+    </tr>`;
+  }).join('');
+
+  tfoot.innerHTML=`<tr class="table-secondary fw-bold">
+    <td colspan="5">รวม</td>
+    <td class="text-end">฿${fmtNum(totalRental)}</td>
+    <td class="text-end">${totalOT>0?`฿${fmtNum(totalOT)}`:'<span class="text-muted">รอกรอก</span>'}</td>
+    <td class="text-end">฿${fmtNum(totalGrand)}${totalPending>0?`<br><small class="text-warning">(+฿${fmtNum(totalPending)} รอ OT)</small>`:''}</td>
+    <td></td>
+  </tr>`;
+}
+
+function populateHistoryMachineSelect(){
+  const sel=document.getElementById('historyMachineSelect');if(!sel)return;
+  const machines=load('machines');
+  sel.innerHTML='<option value="">-- เลือกเครื่องจักร --</option>'+
+    machines.map(m=>`<option value="${m.id}">${m.code} - ${TYPE_SHORT[m.machineType]||''} ${m.subType||''} (${m.brand} ${m.model})</option>`).join('');
+}
+
+function renderMachineHistory(){
+  const machineId=document.getElementById('historyMachineSelect')?.value;
+  const el=document.getElementById('machineHistoryContent');if(!el)return;
+  if(!machineId){el.innerHTML='<p class="text-muted">กรุณาเลือกเครื่องจักร</p>';return;}
+  const machines=load('machines');
+  const m=machines.find(x=>x.id===machineId);if(!m){el.innerHTML='';return;}
+  const jobs=load('jobs').filter(j=>j.machineId===machineId);
+  const billing=load('billing');
+  const allBilling=billing.filter(b=>jobs.some(j=>j.id===b.jobId));
+  const totalRev=allBilling.reduce((s,b)=>s+(b.totalAmount||0),0);
+  const paidRev=allBilling.filter(b=>b.status==='paid').reduce((s,b)=>s+(b.totalAmount||0),0);
+  const pendingRev=allBilling.filter(b=>b.status==='pending').reduce((s,b)=>s+(b.totalAmount||0),0);
+  // group by year
+  const byYear={};
+  allBilling.forEach(b=>{
+    const y=(new Date(b.startDate+'T00:00:00').getFullYear()+543);
+    if(!byYear[y])byYear[y]={rental:0,ot:0,total:0,paid:0};
+    byYear[y].rental+=b.periodRentalAmount||0;
+    byYear[y].ot+=b.otTotalAmount||0;
+    byYear[y].total+=b.totalAmount||0;
+    if(b.status==='paid')byYear[y].paid+=b.totalAmount||0;
+  });
+
+  el.innerHTML=`
+    <div class="row g-3 mb-4">
+      <div class="col-md-3"><div class="scard text-center"><div class="fw-bold fs-4">${jobs.length}</div><div class="small text-muted">จำนวน Jobs ทั้งหมด</div></div></div>
+      <div class="col-md-3"><div class="scard text-center"><div class="fw-bold fs-4 text-primary">฿${fmtNum(totalRev)}</div><div class="small text-muted">รายได้สะสม (รวม VAT)</div></div></div>
+      <div class="col-md-3"><div class="scard text-center"><div class="fw-bold fs-4 text-success">฿${fmtNum(paidRev)}</div><div class="small text-muted">ชำระแล้ว</div></div></div>
+      <div class="col-md-3"><div class="scard text-center"><div class="fw-bold fs-4 text-warning">฿${fmtNum(pendingRev)}</div><div class="small text-muted">รอชำระ</div></div></div>
+    </div>
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="scard">
+          <div class="sec-title">รายได้แยกตามปี (พ.ศ.)</div>
+          <table class="table table-sm"><thead><tr><th>ปี</th><th class="text-end">ค่าเช่า</th><th class="text-end">OT</th><th class="text-end">รวม(รวมVAT)</th><th class="text-end">ชำระแล้ว</th></tr></thead>
+          <tbody>${Object.keys(byYear).sort().map(y=>`<tr><td>${y}</td><td class="text-end">฿${fmtNum(byYear[y].rental)}</td><td class="text-end">฿${fmtNum(byYear[y].ot)}</td><td class="text-end fw-bold">฿${fmtNum(byYear[y].total)}</td><td class="text-end text-success">฿${fmtNum(byYear[y].paid)}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="scard">
+          <div class="sec-title">รายละเอียดเครื่องจักร</div>
+          <table class="table table-sm"><tbody>
+            <tr><th>รหัส</th><td>${m.code}</td></tr>
+            <tr><th>ชนิด</th><td>${TYPE_LABELS[m.machineType]||''} - ${m.subType||''}</td></tr>
+            <tr><th>ยี่ห้อ/รุ่น</th><td>${m.brand} ${m.model}</td></tr>
+            <tr><th>Serial</th><td>${m.serial||'-'}</td></tr>
+            <tr><th>ปีผลิต</th><td>${m.year||'-'}</td></tr>
+            ${m.machineType==='towercrane'?`<tr><th>Mast</th><td>${m.mastSection||'-'}</td></tr><tr><th>ความสูง</th><td>${m.operatingHeight||'-'} ม.</td></tr>`:''}
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="sec-title">ประวัติการเช่า</div>
+      ${jobs.length?`<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Job No.</th><th>ลูกค้า</th><th>โครงการ</th><th>เริ่ม</th><th>ปิด</th><th>สถานะ</th><th class="text-end">รายได้</th></tr></thead><tbody>
+        ${jobs.map(j=>{const rev=billing.filter(b=>b.jobId===j.id).reduce((s,b)=>s+(b.totalAmount||0),0);return `<tr><td>${j.jobNo}</td><td>${j.customerName}</td><td>${j.projectName}</td><td>${fmtDate(j.billingStartDate)}</td><td>${j.closedDate?fmtDate(j.closedDate):'-'}</td><td>${spBadge(j.status)}</td><td class="text-end">฿${fmtNum(rev)}</td></tr>`}).join('')}
+      </tbody></table></div>`:`<p class="text-muted">ไม่มีประวัติ</p>`}
+    </div>
+  `;
+}
+
+function renderSummary(){
+  const yr=Number(document.getElementById('summaryYear')?.value);
+  const el=document.getElementById('summaryContent');if(!el)return;
+  if(!yr){el.innerHTML='<p class="text-muted">กรุณาระบุปี</p>';return;}
+  const billing=load('billing');
+  const bYear=billing.filter(b=>{
+    const by=new Date(b.startDate+'T00:00:00').getFullYear()+543;
+    return by===yr;
+  });
+  if(!bYear.length){el.innerHTML=`<p class="text-muted">ไม่พบข้อมูลปี พ.ศ. ${yr}</p>`;return;}
+
+  // monthly breakdown
+  const monthly={};
+  for(let m=1;m<=12;m++)monthly[m]={rental:0,ot:0,total:0,paid:0,count:0};
+  bYear.forEach(b=>{
+    const mo=new Date(b.startDate+'T00:00:00').getMonth()+1;
+    monthly[mo].rental+=b.periodRentalAmount||0;
+    monthly[mo].ot+=b.otTotalAmount||0;
+    monthly[mo].total+=b.totalAmount||0;
+    if(b.status==='paid')monthly[mo].paid+=b.totalAmount||0;
+    monthly[mo].count++;
+  });
+  const months=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  el.innerHTML=`<div class="scard">
+    <div class="sec-title">สรุปรายได้ประจำปี พ.ศ. ${yr}</div>
+    <div class="table-responsive"><table class="table table-sm">
+      <thead><tr><th>เดือน</th><th class="text-end">งวด</th><th class="text-end">ค่าเช่า</th><th class="text-end">OT</th><th class="text-end">รวม(รวมVAT)</th><th class="text-end">ชำระแล้ว</th></tr></thead>
+      <tbody>
+        ${Object.keys(monthly).map(m=>{const d=monthly[m];return d.count>0?`<tr><td>${months[m]}</td><td class="text-center">${d.count}</td><td class="text-end">฿${fmtNum(d.rental)}</td><td class="text-end">฿${fmtNum(d.ot)}</td><td class="text-end fw-bold">฿${fmtNum(d.total)}</td><td class="text-end text-success">฿${fmtNum(d.paid)}</td></tr>`:'';}).join('')}
+      </tbody>
+      <tfoot class="table-secondary fw-bold"><tr>
+        <td>รวม</td>
+        <td class="text-center">${bYear.length}</td>
+        <td class="text-end">฿${fmtNum(bYear.reduce((s,b)=>s+(b.periodRentalAmount||0),0))}</td>
+        <td class="text-end">฿${fmtNum(bYear.reduce((s,b)=>s+(b.otTotalAmount||0),0))}</td>
+        <td class="text-end">฿${fmtNum(bYear.reduce((s,b)=>s+(b.totalAmount||0),0))}</td>
+        <td class="text-end text-success">฿${fmtNum(bYear.filter(b=>b.status==='paid').reduce((s,b)=>s+(b.totalAmount||0),0))}</td>
+      </tr></tfoot>
+    </table></div>
+  </div>`;
+}
+
+/* ============================================================
+   APP INIT
+   ============================================================ */
+function startApp(){
+  const u=currentUser();if(!u)return;
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appShell').style.display='';
+  document.getElementById('userNameDisplay').textContent=u.displayName;
+  const roleMap={admin:'Admin',full:'Full',view:'View'};
+  document.getElementById('userRoleBadge').textContent=roleMap[u.role]||u.role;
+
+  // set forecast month to current
+  const now=new Date();
+  const fm=document.getElementById('forecastMonth');
+  if(fm)fm.value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  // set summary year
+  const sy=document.getElementById('summaryYear');
+  if(sy)sy.value=now.getFullYear()+543;
+
+  // populate billing job select
+  renderBillingPage();
+  navigate('dashboard');
+  checkAlerts();
+}
+
+async function init(){
+  // init IndexedDB
+  await initIDB().catch(()=>{console.warn('IDB init failed, docs disabled');});
+
+  // create default admin if no users exist
+  const users=load('users');
+  if(!users.length){
+    users.push({id:uid(),username:'admin',displayName:'ผู้ดูแลระบบ',role:'admin',pin:'1234',createdAt:nowISO()});
+    save('users',users);
+  } else {
+    // migrate: if admin still has old default PIN 0000, update to 1234
+    const adminUser=users.find(u=>u.username==='admin'&&u.pin==='0000');
+    if(adminUser){adminUser.pin='1234';save('users',users);}
+  }
+
+  // populate login user select
+  populateLoginUsers();
+
+  // check existing session
+  const sess=getSession();
+  if(sess){
+    const users2=load('users');
+    const u=users2.find(x=>x.id===sess.id);
+    if(u){startApp();return;}
+    else clearSession();
+  }
+}
+
+// Download app as HTML file
+function downloadApp(){
+  const html=document.documentElement.outerHTML;
+  const blob=new Blob(['<!DOCTYPE html>\n'+html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  const now=new Date();
+  const d=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+  a.download=`machine_manager_${d}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('ดาวน์โหลดไฟล์เรียบร้อยค่ะ 📥');
+}
+
+// Start
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
